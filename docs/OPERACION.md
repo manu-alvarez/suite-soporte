@@ -4,7 +4,7 @@
 
 - **Producción web:** los frontends se sirven desde el repositorio del portfolio, no desde este repositorio.
 - **Producción IA:** Cloudflare programa el Worker independiente. El endpoint de salud no revela credenciales. La API solo acepta identificadores de tres casos ficticios en el origen aprobado.
-- **Copia privada:** este repositorio conserva el código, pruebas y documentación. No se conectó a Pages, a Cloudflare ni a Server Dev. No se tocó el servidor recuperado.
+- **Copia versionada:** este repositorio conserva el código, pruebas y documentación. No se conectó a Pages, a Cloudflare ni a Server Dev. No se tocó el servidor recuperado.
 - **Piloto Ollama:** experimental. No sustituyó al Worker publicado y no requiere ni expone ningún equipo del usuario en la red.
 
 ## Mantenimiento

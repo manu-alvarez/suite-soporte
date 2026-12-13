@@ -1,6 +1,10 @@
 # Suite de Soporte · Línea Cero y Radar L2
 
-Copia privada de trabajo y recuperación. No es fuente de despliegue ni modifica los servicios que están funcionando.
+Proyecto de portfolio de **Manuel Álvarez** para mostrar un flujo completo de soporte IT: de las notas del técnico N1 a la agrupación supervisada de incidencias en L2. Las demos están abiertas y usan datos ficticios.
+
+**Prueba [Línea Cero](https://manuelalvarez.dev/apps/linea-cero/) o [Radar L2](https://manuelalvarez.dev/apps/radar-l2/).** Para ver el contraste, abre Radar L2 en «VPN de una sede»: los dos métodos encuentran 4 de 4 incidencias relacionadas; el contextual evita los dos falsos positivos de la regla simple en ese escenario sintético.
+
+Este repositorio es una copia de trabajo y recuperación; no despliega ni modifica los servicios activos.
 
 | Parte | Ubicación | Referencia archivada |
 |---|---|---|
