@@ -1,0 +1,171 @@
+{
+  "navegador": "158.0.8127.0",
+  "ancho_px": 375,
+  "advertencia": "Tiempos de automatización local, no del operador. Cinco notas sintéticas y cinco configuraciones sobre dos datasets fijos. No se hicieron llamadas de IA.",
+  "base": {
+    "n1": [
+      {
+        "id": "VPN-ambigua",
+        "asistido": false,
+        "ediciones_manuales_de_borrador": 3,
+        "ms_del_script": 325
+      },
+      {
+        "id": "correo",
+        "asistido": false,
+        "ediciones_manuales_de_borrador": 3,
+        "ms_del_script": 254
+      },
+      {
+        "id": "impresora",
+        "asistido": false,
+        "ediciones_manuales_de_borrador": 3,
+        "ms_del_script": 284
+      },
+      {
+        "id": "sede-negada",
+        "asistido": false,
+        "ediciones_manuales_de_borrador": 3,
+        "ms_del_script": 297
+      },
+      {
+        "id": "mezcla",
+        "asistido": false,
+        "ediciones_manuales_de_borrador": 3,
+        "ms_del_script": 289
+      }
+    ],
+    "radar": [
+      {
+        "id": "VPN base",
+        "contexto_aciertos": 4,
+        "contexto_fp": 0,
+        "simple_aciertos": 4,
+        "simple_fp": 2,
+        "clic_adicional_analizar": 1,
+        "ms_del_script": 148
+      },
+      {
+        "id": "Correo base",
+        "contexto_aciertos": 4,
+        "contexto_fp": 0,
+        "simple_aciertos": 4,
+        "simple_fp": 2,
+        "clic_adicional_analizar": 1,
+        "ms_del_script": 156
+      },
+      {
+        "id": "VPN ventana corta",
+        "contexto_aciertos": 3,
+        "contexto_fp": 0,
+        "simple_aciertos": 3,
+        "simple_fp": 1,
+        "clic_adicional_analizar": 1,
+        "ms_del_script": 153
+      },
+      {
+        "id": "VPN umbral alto",
+        "contexto_aciertos": 0,
+        "contexto_fp": 0,
+        "simple_aciertos": 4,
+        "simple_fp": 2,
+        "clic_adicional_analizar": 1,
+        "ms_del_script": 176
+      },
+      {
+        "id": "Correo ventana corta",
+        "contexto_aciertos": 3,
+        "contexto_fp": 0,
+        "simple_aciertos": 4,
+        "simple_fp": 2,
+        "clic_adicional_analizar": 1,
+        "ms_del_script": 148
+      }
+    ],
+    "mediana_ms_script_n1": 289,
+    "mediana_ms_script_radar": 153
+  },
+  "candidata": {
+    "n1": [
+      {
+        "id": "VPN-ambigua",
+        "asistido": true,
+        "ediciones_manuales_de_borrador": 0,
+        "ms_del_script": 266
+      },
+      {
+        "id": "correo",
+        "asistido": true,
+        "ediciones_manuales_de_borrador": 0,
+        "ms_del_script": 216
+      },
+      {
+        "id": "impresora",
+        "asistido": true,
+        "ediciones_manuales_de_borrador": 0,
+        "ms_del_script": 274
+      },
+      {
+        "id": "sede-negada",
+        "asistido": true,
+        "ediciones_manuales_de_borrador": 0,
+        "ms_del_script": 252
+      },
+      {
+        "id": "mezcla",
+        "asistido": true,
+        "ediciones_manuales_de_borrador": 0,
+        "ms_del_script": 216
+      }
+    ],
+    "radar": [
+      {
+        "id": "VPN base",
+        "contexto_aciertos": 4,
+        "contexto_fp": 0,
+        "simple_aciertos": 4,
+        "simple_fp": 2,
+        "clic_adicional_analizar": 0,
+        "ms_del_script": 114
+      },
+      {
+        "id": "Correo base",
+        "contexto_aciertos": 4,
+        "contexto_fp": 0,
+        "simple_aciertos": 4,
+        "simple_fp": 2,
+        "clic_adicional_analizar": 0,
+        "ms_del_script": 112
+      },
+      {
+        "id": "VPN ventana corta",
+        "contexto_aciertos": 3,
+        "contexto_fp": 0,
+        "simple_aciertos": 3,
+        "simple_fp": 1,
+        "clic_adicional_analizar": 0,
+        "ms_del_script": 143
+      },
+      {
+        "id": "VPN umbral alto",
+        "contexto_aciertos": 0,
+        "contexto_fp": 0,
+        "simple_aciertos": 4,
+        "simple_fp": 2,
+        "clic_adicional_analizar": 0,
+        "ms_del_script": 96
+      },
+      {
+        "id": "Correo ventana corta",
+        "contexto_aciertos": 3,
+        "contexto_fp": 0,
+        "simple_aciertos": 4,
+        "simple_fp": 2,
+        "clic_adicional_analizar": 0,
+        "ms_del_script": 134
+      }
+    ],
+    "mediana_ms_script_n1": 252,
+    "mediana_ms_script_radar": 114
+  }
+}
