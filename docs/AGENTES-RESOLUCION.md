@@ -27,3 +27,18 @@ En el piloto local, el laboratorio de resolución consulta Gemini → Groq (GPT-
 | SUITE_OPENROUTER_KEY, SUITE_OPENROUTER_FREE_VERIFIED=1 | Clave dedicada al router gratuito, sin modelos de pago. |
 
 SQLite reserva de forma atómica un máximo de 25 intentos al día UTC (hasta 5 de Gemini), en el fichero cloud-quota.sqlite del directorio de datos. Cuenta antes de llamar y persiste tras reiniciar. Dos procesos que compartan el fichero comparten el límite. Sin base disponible, no salen peticiones. El piloto aún limita a una petición activa por proceso; el contador no es un tope financiero ni cubre réplicas con ficheros distintos. [Condiciones de Gemini](https://aistudio.google.com/docs/terms) requieren Paid Services para ofrecer la API a usuarios en el EEE. No se usa la cuota gratuita de Gemini en la app pública, ni se abre la API local al público. Antes de inferencia pública, hace falta pasarela con cuota persistente y una política de acceso acorde al proveedor; confirmación específica para activar cualquier ruta facturable. Las pruebas usan dobles de API, no prueban claves ni facturación.
+
+### Publicación del laboratorio (separada del piloto privado)
+
+El Worker `suite-soporte-resolucion` solo acepta dos casos sintéticos y
+consulta exclusivamente el modelo `:free` fijado, con precios máximos cero.
+Una SQLite Durable Object global limita las llamadas a 12 al día (UTC) y
+reutiliza las recomendaciones válidas 15 minutos. Si la IA falla, el
+simulador no pierde funciones. No publica SQLite de tickets, comandos ni
+claves, ni conecta Gemini, Groq u Ollama en esta ruta.
+
+Usar únicamente Workers Free y configurar `SUITE_OPENROUTER_KEY` como
+secreto dedicado, sin saldo ni recarga automática, antes de publicar el
+frontend. No reutilizar el Worker antiguo. El nuevo manifiesto es
+`wrangler.resolution.toml`. Probar los casos `vpn` y `print` y confirmar
+modelo, coste cero y retaguardia por reglas antes de actualizar la demo.

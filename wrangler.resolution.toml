@@ -1,0 +1,13 @@
+name = "suite-soporte-resolucion"
+main = "worker/resolution.mjs"
+compatibility_date = "2026-12-19"
+workers_dev = true
+preview_urls = false
+
+[[durable_objects.bindings]]
+name = "RESOLUTION_BUDGET"
+class_name = "ResolutionBudget"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["ResolutionBudget"]
