@@ -15,6 +15,7 @@
 <label>Sede <select name="site"><option value="">Por confirmar</option><option value="north">Norte</option><option value="center">Centro</option><option value="south">Sur</option></select></label>
 <label>Síntoma <select name="symptom"></select></label>
 <label>Puesto (alias) <input name="workstation" maxlength="40" placeholder="PC-01"></label>
+<label>Código de error (opcional) <input name="diagnosticCode" maxlength="20" placeholder="Ej. 809, 0x800CCC0F" autocomplete="off"></label>
 </div>
 <button type="button" class="alt" id="assist-n1">Consultar copiloto N1</button><div id="n1-advice" aria-live="polite"></div>
 <label class="review"><input type="checkbox" name="approved"> He revisado el ticket y autorizo guardarlo.</label>
@@ -24,6 +25,7 @@
 <section class="panel" id="radar"><p class="kicker">NIVEL 02</p><h2>Radar L2</h2><p>Patrones en los últimos 15 minutos: mismo servicio, sede y síntoma; al menos dos puestos distintos.</p><button id="refresh" class="alt">Actualizar Radar y cola</button><div id="radar-list"></div><h3>Decisiones registradas</h3><div id="decisions"></div></section>
 </div>
 <section class="panel" id="queue"><p class="kicker">PERSISTENCIA LOCAL</p><h2>Cola de tickets <span class="pill" id="count"></span></h2><div id="tickets"></div></section>
-<section class="panel" id="kb"><p class="kicker">FUENTES DEL COPILOTO</p><h2>Procedimientos</h2><div id="knowledge"></div></section>
+<section class="panel" id="kb"><p class="kicker">FUENTES DEL COPILOTO</p><h2>Procedimientos</h2><p>Busca por síntoma, palabra o código. La consulta se resuelve en este equipo.</p>
+<form id="search-kb"><label>Término o código <input type="search" name="q" maxlength="120" placeholder="Ej. sincronización, 809"></label><label>Servicio del procedimiento <select name="service"><option value="">Todos</option><option value="vpn">VPN</option><option value="mail">Correo</option><option value="print">Impresión</option><option value="l2">Radar L2</option></select></label><div class="actions"><button type="submit">Buscar procedimientos</button><button type="reset" class="alt">Ver todos</button></div></form><p id="kb-status" aria-live="polite"></p><div id="knowledge"></div></section>
 </main><footer>Piloto de operador único · Sin envíos automáticos ni nube</footer>
 </body></html>

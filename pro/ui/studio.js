@@ -9,6 +9,8 @@ const date=new Intl.DateTimeFormat('es-ES',{dateStyle:'short',timeStyle:'short'}
 const label=x=>labels[x]||x||'Por confirmar';
 const status=t=>{$('#status').textContent=t;};
 let key=crypto.randomUUID(),draftVersion=0,refreshVersion=0,saving=false;
+const searchForm=$('#search-kb');
+let kbEntries=[],kbVersion=0;
 function button(text, cb){
   const b=h('button',text,'alt');b.type='button';
   b.addEventListener('click',async()=>{b.disabled=true;try{await cb();}catch(e){status(e.message);}finally{b.disabled=false;}});return b;
@@ -25,6 +27,9 @@ function options(){
 }
 function advice(box,data){
   const link=h('a',data.reference);link.href='#'+data.checkId;
+  link.addEventListener('click',()=>{
+    if(!document.getElementById(data.checkId))searchForm.reset();
+  });
   box.replaceChildren(h('p',(data.source==='ollama'?'Ollama · ':'Reglas · ')+data.title,'advice'),h('p',data.suggestion),link);
 }
 form.addEventListener('input',e=>{
@@ -34,12 +39,12 @@ form.addEventListener('input',e=>{
 fields.service.addEventListener('change',options);
 $('#assist-n1').replaceWith(button('Consultar copiloto N1',async()=>{
   const version=draftVersion;
-  const r=await request('agent/n1',{service:fields.service.value,site:fields.site.value,symptom:fields.symptom.value});
+  const r=await request('agent/n1',{service:fields.service.value,site:fields.site.value,symptom:fields.symptom.value,code:fields.diagnosticCode.value});
   if(version===draftVersion)advice($('#n1-advice'),r);
 }));
 form.addEventListener('submit',async e=>{
   e.preventDefault();if(!fields.approved.checked||saving)return;
-  const formData=Object.fromEntries(new FormData(form));saving=true;$('#save').disabled=true;
+  const formData=Object.fromEntries(new FormData(form));delete formData.diagnosticCode;saving=true;$('#save').disabled=true;
   const version=draftVersion;
   try{
     const t=await request('tickets',{...formData,approved:true,idempotencyKey:key});
@@ -92,8 +97,26 @@ function draw(tickets,radar){
 async function refresh(){const version=++refreshVersion;const [t,r]=await Promise.all([request('tickets'),request('radar')]);if(version===refreshVersion)draw(t,r);}
 $('#refresh').replaceWith(button('Actualizar Radar y cola',async()=>{await refresh();status('Radar y cola actualizados.');}));
 options();
+function renderKnowledge(entries){
+  $('#knowledge').replaceChildren(...entries.map(k=>{
+    const el=h('article',undefined,'card');el.id=k.id;
+    const source=h('a',k.source.title);source.href=k.source.url;source.target='_blank';source.rel='noopener noreferrer';
+    const meta=h('p');meta.append(source,h('small',' · ficha v'+k.source.version+(k.source.reviewedOn?' · fuente revisada '+k.source.reviewedOn:'')));
+    el.append(h('strong',k.title),h('p',k.text),meta);return el;
+  }));
+  $('#kb-status').textContent=entries.length?entries.length+(entries.length===1?' procedimiento':' procedimientos'):'Sin coincidencias. Prueba otro término o código.';
+}
+searchForm.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const version=++kbVersion;
+  const filters=new URLSearchParams(new FormData(searchForm));
+  if(!filters.get('service'))filters.delete('service');
+  if(!filters.get('q').trim()){renderKnowledge(kbEntries.filter(k=>!filters.has('service')||k.service===filters.get('service')));return;}
+  try{const results=await request('knowledge?'+filters);if(version===kbVersion)renderKnowledge(results);}
+  catch(err){if(version===kbVersion)$('#kb-status').textContent=err.message;}
+});
+searchForm.addEventListener('reset',()=>{kbVersion++;renderKnowledge(kbEntries);});
 Promise.all([request('status'),request('knowledge'),refresh()]).then(([engine,entries])=>{
   $('#mode').textContent=engine.mode==='ollama-configured'?'Ollama configurado · reglas de reserva':'Reglas locales · Ollama opcional';
-  $('#knowledge').replaceChildren(...Object.entries(entries).map(([id,k])=>{const el=h('article',undefined,'card');el.id=id;el.append(h('strong',k.title),h('p',k.text));return el;}));
+  kbEntries=Object.values(entries);if(!kbVersion)renderKnowledge(kbEntries);
 }).catch(e=>status(e.message));
-

@@ -1,15 +1,6 @@
 import { DatabaseSync } from 'node:sqlite';
 import { createHash, randomUUID } from 'node:crypto';
 
-export const playbook = Object.freeze({
-  VPN_CODE: {service:'vpn', title:'Confirmar el error de VPN', text:'Anota el código exacto sin credenciales y comprueba si la conexión normal funciona.'},
-  VPN_SCOPE: {service:'vpn', title:'Delimitar la incidencia VPN', text:'Confirma si se reproduce en otro puesto autorizado de la misma sede y registra la hora.'},
-  MAIL_WEB: {service:'mail', title:'Comparar cliente y webmail', text:'Confirma si el problema solo afecta a la aplicación local y desde qué hora.'},
-  MAIL_SCOPE: {service:'mail', title:'Delimitar el fallo de correo', text:'Confirma si afecta a más buzones autorizados; no pidas contraseñas.'},
-  PRINT_QUEUE: {service:'print', title:'Comprobar el alcance de impresión', text:'Confirma si los trabajos quedan pendientes y si otro puesto autorizado imprime.'},
-  L2_SCOPE: {service:'l2', title:'Validar el alcance de un patrón', text:'Confirma que los puestos son distintos y contrasta el intervalo antes de declarar un incidente.'},
-  L2_CHANGE: {service:'l2', title:'Contrastar cambios recientes', text:'Revisa si hubo un cambio documentado en el servicio y la sede durante ese intervalo.'},
-});
 export const services = {vpn:'VPN', mail:'Correo', print:'Impresión'};
 export const symptoms = {vpn:['timeout','auth'], mail:['sync','auth'], print:['print']};
 const sites = new Set(['north','center','south']);

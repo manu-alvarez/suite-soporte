@@ -3,7 +3,8 @@ import fs from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DomainError, openStore, playbook } from './store.mjs';
+import { DomainError, openStore, symptoms } from './store.mjs';
+import { lookup, playbook } from './knowledge.mjs';
 import { makeBrain } from './brain.mjs';
 
 const ui=new URL('./ui/',import.meta.url);
@@ -11,6 +12,7 @@ const assets={
   '/':['index.html','text/html'],
   '/studio.js':['studio.js','text/javascript'],
   '/studio.css':['studio.css','text/css'],
+  '/procedimientos.txt':['../knowledge/procedimientos.txt','text/plain'],
 };
 const headers={
   'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer',
@@ -47,7 +49,13 @@ export function makeServer({store,brain}){
         if(path==='/api/status')return json(res,200,{mode:brain.mode});
         if(path==='/api/tickets')return json(res,200,store.list());
         if(path==='/api/radar')return json(res,200,{candidates:store.candidates(),decisions:store.decisions()});
-        if(path==='/api/knowledge')return json(res,200,playbook);
+        if(path==='/api/knowledge'){
+          const query=new URLSearchParams(req.url.split('?')[1]||'');
+          const service=query.get('service');
+          if(service!==null&&!['vpn','mail','print','l2'].includes(service))throw new DomainError(422,'Servicio no válido.');
+          if(query.has('q'))return json(res,200,lookup(query.get('q'),service));
+          return json(res,200,playbook);
+        }
         const match=/^\/api\/tickets\/([a-f0-9-]{36})\/events$/i.exec(path);
         if(match)return json(res,200,store.timeline(match[1]));
       }
@@ -59,7 +67,7 @@ export function makeServer({store,brain}){
         }
         if(path==='/api/agent/n1'){
           if(typeof data.service!=='string'||!['vpn','mail','print'].includes(data.service))throw new DomainError(422,'Selecciona un servicio.');
-          return json(res,200,await brain.n1({service:data.service,site:['north','center','south'].includes(data.site),symptom:['timeout','auth','sync','print'].includes(data.symptom)}));
+          return json(res,200,await brain.n1({service:data.service,site:['north','center','south'].includes(data.site),symptom:symptoms[data.service].includes(data.symptom)?data.symptom:null,code:data.code}));
         }
         if(path==='/api/agent/l2'){
           const candidate=store.candidates().find(x=>x.id===data.candidate);
