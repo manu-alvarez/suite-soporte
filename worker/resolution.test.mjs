@@ -30,3 +30,25 @@ test('only allowlisted provider results leave the worker',async()=>{
     source:'openrouter',model:'nvidia/nemotron-3.5-super-vl:free',planId:'observe',cached:true
   });
 });
+test('Workers AI works without a paid route and caches a valid bounded recommendation', async()=>{
+  const db=new DatabaseSync(':memory:'), cache=new Map();
+  const storage={
+    sql:{exec:(sql,...args)=>{const rows=db.prepare(sql).all(...args);return {toArray:()=>rows};}},
+    get:async k=>cache.get(k),put:async(k,v)=>cache.set(k,v)
+  };
+  let calls=0;
+  const quota=new ResolutionBudget({storage},{AI:{run:async(model,body)=>{
+    calls++;
+    assert.equal(model,'@cf/meta/llama-3.3-70b-instruct-fp8-fast');
+    assert.equal(body.max_tokens,96);
+    assert.ok(body.messages[1].content.includes('cola ficticia'));
+    return {response:{planId:'observe'}};
+  }}});
+  const env={AI:{},RESOLUTION_BUDGET:{idFromName:x=>x,get:()=>({fetch:u=>quota.fetch(new Request(u))})}};
+  const first=await (await worker.fetch(request('case=print'),env)).json();
+  assert.equal(first.source,'cloudflare');
+  assert.equal(first.planId,'observe');
+  assert.equal((await (await worker.fetch(request('case=print'),env)).json()).cached,true);
+  assert.equal(calls,1);
+  db.close();
+});

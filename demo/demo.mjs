@@ -87,7 +87,7 @@ const cloudButton=$('#resolver-cloud'), cloudStatus=$('#resolver-cloud-status');
 cloudButton.addEventListener('click',async()=>{
   cloudController?.abort();
   const controller=cloudController=new AbortController();
-  const timer=setTimeout(()=>controller.abort(),4500);
+  const timer=setTimeout(()=>controller.abort(),10000);
   cloudButton.disabled=true;
   cloudStatus.textContent='Consultando el caso ficticio…';
   let message='IA no disponible. El laboratorio sigue funcionando con sus reglas.';
@@ -96,9 +96,11 @@ cloudButton.addEventListener('click',async()=>{
     const res=await fetch(url,{signal:controller.signal,credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer'});
     if(res.ok) {
       const data=await res.json();
-      if(data.source==='openrouter'&&data.model==='nvidia/nemotron-3.5-super-vl:free'&&['apply','observe'].includes(data.planId)) {
+      const provider=data.source==='openrouter'&&data.model==='nvidia/nemotron-3.5-super-vl:free'?'OpenRouter Free':
+        data.source==='cloudflare'&&data.model==='@cf/meta/llama-3.3-70b-instruct-fp8-fast'?'Cloudflare Workers AI':null;
+      if(provider&&['apply','observe'].includes(data.planId)) {
         const advice=data.planId==='observe'?'recopilar más evidencias antes de aplicar cambios.':'probar el cambio dirigido y reversible del laboratorio.';
-        message='OpenRouter Free'+(data.cached===true?' (recomendación guardada)':'')+': '+advice;
+        message=provider+(data.cached===true?' (recomendación guardada)':'')+': '+advice;
       }
     }
   } catch { /* The simulator remains ready. */ }

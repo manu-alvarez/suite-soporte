@@ -1,10 +1,10 @@
-const choices=['apply','observe'];
-const schema={type:'object',properties:{planId:{type:'string',enum:choices}},required:['planId'],additionalProperties:false};
-const examples={
+export const choices=['apply','observe'];
+export const schema={type:'object',properties:{planId:{type:'string',enum:choices}},required:['planId'],additionalProperties:false};
+export const examples={
   vpn:{agent:'radar-l2',evidence:['En un laboratorio, dos puestos sintéticos de la misma sede fallan tras un cambio confirmado.','El puesto de control de otra sede funciona.'],procedure:'L2_CHANGE'},
   print:{agent:'linea-cero-n1',evidence:['En una cola ficticia, solo un trabajo de prueba está bloqueado.','La impresora de control y los otros trabajos siguen disponibles.'],procedure:'PRINT_QUEUE'}
 };
-const role='Elige apply solo si la evidencia sintética respalda un cambio dirigido y reversible; observe significa recopilar más evidencia y no actuar. No ejecutas cambios. Devuelve únicamente el planId.';
+export const role='Elige apply solo si la evidencia sintética respalda un cambio dirigido y reversible; observe significa recopilar más evidencia y no actuar. No ejecutas cambios. Devuelve únicamente el planId.';
 const fallback={source:'rules',planId:'apply'};
 const validKey=x=>typeof x==='string'&&/^[!-~]{20,300}$/.test(x);
 async function limitedJson(res){

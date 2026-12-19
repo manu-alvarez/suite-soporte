@@ -6,16 +6,16 @@ Proyecto de portfolio de **Manuel Álvarez** para mostrar un flujo completo de s
 
 | Versión | Qué puedes hacer | Motor y datos |
 |---|---|---|
-| **Demo pública** | Aprobar tickets, confirmar o descartar agrupaciones y buscar 14 procedimientos con fuente. | Regla de correlación compartida con el piloto. Sin IA en directo, credenciales ni backend. Los cambios se pierden al recargar o cerrar. |
+| **Demo pública** | Aprobar tickets, confirmar o descartar agrupaciones y buscar 14 procedimientos con fuente. | Correlación por reglas y segunda opinión opcional de IA en la nube para dos casos ficticios. El navegador no guarda claves. Los cambios de la simulación se pierden al recargar o cerrar. |
 | **Estudio IA local** | Crear y seguir tickets con historial y consultar los copilotos N1/L2. | Node.js 24+, SQLite con FTS5, cerebro en nube para el laboratorio ficticio, con reglas de reserva. No es un servicio multiusuario ni público. |
 
-**Laboratorio de resolución:** prueba un caso N1 de impresión y uno L2 de VPN. La demo simula diagnóstico, aprobación, cambio y verificación; si fuerzas un fallo, revierte y escala sin cerrar. Su ejecutor solo cambia el caso ficticio en memoria. [Alcance del agente y criterios de integración](docs/AGENTES-RESOLUCION.md).
+**Laboratorio de resolución:** prueba un caso N1 de impresión y uno L2 de VPN. La demo simula diagnóstico, aprobación, cambio y verificación; si fuerzas un fallo, revierte y escala sin cerrar. El botón «Pedir segunda opinión a la IA» consulta un Worker separado que solo acepta esos dos casos. La IA recomienda; no ejecuta. El simulador funciona aunque la IA no esté disponible. [Alcance del agente y criterios de integración](docs/AGENTES-RESOLUCION.md).
 
-Estudio IA es la entrada principal. Enlaza con las demos completas de [Línea Cero](https://manuelalvarez.dev/apps/linea-cero/) y [Radar L2](https://manuelalvarez.dev/apps/radar-l2/), y ambas enlazan de vuelta. El recorrido integrado funciona sin salir de Estudio IA; los dos módulos completos conservan su propio puente de traspaso entre ellos. El despliegue integrado vive en el [repositorio del portfolio](https://github.com/manu-alvarez/manu-alvarez.github.io/tree/main/apps/suite-soporte); ni el Worker ni el piloto se exponen desde esa ruta.
+Estudio IA es la entrada principal. Enlaza con las demos completas de [Línea Cero](https://manuelalvarez.dev/apps/linea-cero/) y [Radar L2](https://manuelalvarez.dev/apps/radar-l2/), y ambas enlazan de vuelta. El recorrido integrado funciona sin salir de Estudio IA; los dos módulos completos conservan su propio puente de traspaso entre ellos. El despliegue integrado vive en el [repositorio del portfolio](https://github.com/manu-alvarez/manu-alvarez.github.io/tree/main/apps/suite-soporte); el Worker público se limita a recomendar sobre los dos casos de ejemplo y no comparte datos con el piloto privado.
 
 | Parte | Ubicación | Referencia archivada |
 |---|---|---|
-| Frontend publicado | [Portfolio y GitHub Pages](https://github.com/manu-alvarez/manu-alvarez.github.io/tree/main/apps) | `049e67b7ce149c41f9b4b98be528a7c6c75d8d93` |
+| Frontend publicado | [Portfolio y GitHub Pages](https://github.com/manu-alvarez/manu-alvarez.github.io/tree/main/apps) | Rama `main` del portfolio |
 | Demo integrada | [Suite de Soporte](https://manuelalvarez.dev/apps/suite-soporte/) | `demo/` y correlación compartida en `pro/correlate.mjs` |
 | Línea Cero | [Demo pública](https://manuelalvarez.dev/apps/linea-cero/) | `apps/linea-cero/` |
 | Radar L2 | [Demo pública](https://manuelalvarez.dev/apps/radar-l2/) | `apps/radar-l2/` |

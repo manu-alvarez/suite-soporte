@@ -1,6 +1,6 @@
 # Agentes de resolución: alcance y pruebas de admisión
 
-La aplicación tiene dos copilotos de recomendación (N1 Línea Cero y L2 Radar) en el piloto local. La recomendación devuelve un identificador de una ficha permitida. No llama a herramientas ni ejecuta cambios. La web pública tiene un simulador operativo, no inferencia en directo: los dos casos ejecutan en memoria una máquina de estados con aprobación, verificación, cierre, reversión simulada y escalado.
+La aplicación tiene dos copilotos de recomendación (N1 Línea Cero y L2 Radar) en el piloto local. La recomendación devuelve un identificador de una ficha permitida. No llama a herramientas ni ejecuta cambios. La web pública tiene un simulador operativo separado de la segunda opinión en directo: los dos casos ejecutan en memoria una máquina de estados con aprobación, verificación, cierre, reversión simulada y escalado.
 
 ## Siguiente corte: modelo conectado al laboratorio
 
@@ -30,15 +30,16 @@ SQLite reserva de forma atómica un máximo de 25 intentos al día UTC (hasta 5 
 
 ### Publicación del laboratorio (separada del piloto privado)
 
-El Worker `suite-soporte-resolucion` solo acepta dos casos sintéticos y
-consulta exclusivamente el modelo `:free` fijado, con precios máximos cero.
-Una SQLite Durable Object global limita las llamadas a 12 al día (UTC) y
-reutiliza las recomendaciones válidas 15 minutos. Si la IA falla, el
-simulador no pierde funciones. No publica SQLite de tickets, comandos ni
-claves, ni conecta Gemini, Groq u Ollama en esta ruta.
+El Worker `suite-soporte-resolucion` solo acepta dos casos sintéticos.
+Intenta OpenRouter con el modelo `:free` fijado y precios máximos cero,
+y usa Cloudflare Workers AI (Llama 3.3 70B) como alternativa en Workers Free.
+Cada intento de cualquiera de los motores reserva uno de 12 turnos por
+día UTC en la misma SQLite Durable Object. Las recomendaciones válidas
+se reutilizan 15 minutos. Si ambos motores fallan o se agota el cupo,
+el simulador continúa con reglas, sin ejecutar acciones fuera de la demo.
+Nunca acepta texto libre, ni expone secretos, tickets privados ni Ollama.
 
-Usar únicamente Workers Free y configurar `SUITE_OPENROUTER_KEY` como
-secreto dedicado, sin saldo ni recarga automática, antes de publicar el
-frontend. No reutilizar el Worker antiguo. El nuevo manifiesto es
-`wrangler.resolution.toml`. Probar los casos `vpn` y `print` y confirmar
-modelo, coste cero y retaguardia por reglas antes de actualizar la demo.
+Mantener el plan Workers Free: no activar un plan facturable para esta
+demo. OpenRouter usa una clave dedicada con límite de crédito USD 0.
+El manifiesto es `wrangler.resolution.toml`. Antes de actualizar el
+portfolio, probar `vpn` y `print` y comprobar el origen y el coste.

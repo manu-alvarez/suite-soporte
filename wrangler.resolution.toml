@@ -11,3 +11,6 @@ class_name = "ResolutionBudget"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["ResolutionBudget"]
+
+[ai]
+binding = "AI"
