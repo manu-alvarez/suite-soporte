@@ -1,5 +1,6 @@
 import { DatabaseSync } from 'node:sqlite';
 import { createHash, randomUUID } from 'node:crypto';
+import { correlate } from './correlate.mjs';
 
 export const services = {vpn:'VPN', mail:'Correo', print:'Impresión'};
 export const symptoms = {vpn:['timeout','auth'], mail:['sync','auth'], print:['print']};
@@ -43,18 +44,8 @@ export function openStore(path, now=Date.now){
     const rows=db.prepare(`SELECT id,service,site,symptom,workstation,created FROM tickets
        WHERE site IS NOT NULL AND symptom IS NOT NULL AND workstation IS NOT NULL AND status<>'resolved' AND created>=?
        ORDER BY created,id`).all(t-15*60*1000);
-    const groups=new Map();
-    for(const row of rows){
-      const label=[row.service,row.site,row.symptom].join('/');
-      if(!groups.has(label))groups.set(label,[]);
-      groups.get(label).push(row);
-    }
     const result=[];
-    for(const [label,members] of groups){
-      const stations=new Set(members.map(x=>x.workstation.toLowerCase()));
-      if(stations.size<2)continue;
-      const evidence={service:members[0].service,site:members[0].site,symptom:members[0].symptom,
-        ticketIds:members.map(x=>x.id),stations:stations.size,elapsedMinutes:Math.ceil((members.at(-1).created-members[0].created)/60000),rule:'known-site-service-symptom/15min-v1'};
+    for(const {key:label,...evidence} of correlate(rows,t)){
       const id=createHash('sha256').update(label+':'+evidence.ticketIds.join(',')).digest('hex');
       if(!db.prepare('SELECT 1 FROM decisions WHERE candidate=?').get(id))result.push({id,...evidence});
     }

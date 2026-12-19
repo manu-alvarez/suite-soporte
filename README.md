@@ -2,13 +2,19 @@
 
 Proyecto de portfolio de **Manuel Álvarez** para mostrar un flujo completo de soporte IT: de las notas del técnico N1 a la agrupación supervisada de incidencias en L2. Las demos están abiertas y usan datos ficticios.
 
-**Prueba [Línea Cero](https://manuelalvarez.dev/apps/linea-cero/) o [Radar L2](https://manuelalvarez.dev/apps/radar-l2/).** Para ver el contraste, abre Radar L2 en «VPN de una sede»: los dos métodos encuentran 4 de 4 incidencias relacionadas; el contextual evita los dos falsos positivos de la regla simple en ese escenario sintético.
+**[Abrir la Suite de Soporte en el portfolio](https://manuelalvarez.dev/apps/suite-soporte/)** · Demo interactiva con cuatro tickets ficticios. Aprueba dos avisos VPN y dos de impresión en Línea Cero; Radar L2 correlaciona ambos grupos. Usa las evidencias para confirmar la VPN y descartar el falso positivo de impresión. Cada decisión deja rastro en la cola.
 
-Este repositorio es una copia de trabajo y recuperación; no despliega ni modifica los servicios activos.
+| Versión | Qué puedes hacer | Motor y datos |
+|---|---|---|
+| **Demo pública** | Aprobar tickets, confirmar o descartar agrupaciones y buscar 14 procedimientos con fuente. | Regla de correlación compartida con el piloto. Sin IA en directo, credenciales ni backend. Los cambios se pierden al recargar o cerrar. |
+| **Estudio IA local** | Crear y seguir tickets con historial y consultar los copilotos N1/L2. | Node.js 24+, SQLite con FTS5, Ollama local opcional y reglas de reserva. No es un servicio multiusuario ni público. |
+
+Los [Línea Cero](https://manuelalvarez.dev/apps/linea-cero/) y [Radar L2](https://manuelalvarez.dev/apps/radar-l2/) originales siguen disponibles. El despliegue integrado vive en el [repositorio del portfolio](https://github.com/manu-alvarez/manu-alvarez.github.io/tree/main/apps/suite-soporte); ni el Worker ni el piloto se exponen desde esa ruta.
 
 | Parte | Ubicación | Referencia archivada |
 |---|---|---|
 | Frontend publicado | [Portfolio y GitHub Pages](https://github.com/manu-alvarez/manu-alvarez.github.io/tree/main/apps) | `049e67b7ce149c41f9b4b98be528a7c6c75d8d93` |
+| Demo integrada | [Suite de Soporte](https://manuelalvarez.dev/apps/suite-soporte/) | `demo/` y correlación compartida en `pro/correlate.mjs` |
 | Línea Cero | [Demo pública](https://manuelalvarez.dev/apps/linea-cero/) | `apps/linea-cero/` |
 | Radar L2 | [Demo pública](https://manuelalvarez.dev/apps/radar-l2/) | `apps/radar-l2/` |
 | Cloudflare Worker de producción | `worker/worker.mjs` | Versión activa `e4ef17b7` al exportar |
@@ -19,7 +25,10 @@ Este repositorio es una copia de trabajo y recuperación; no despliega ni modifi
 
 El [Estudio IA](pro/README.md) añade una cola SQLite persistente, un Radar compartido y dos copilotos con Ollama local opcional. Arranca con Node.js 24+ desde la raíz: `node pro/server.mjs` y visita `http://127.0.0.1:8787`. Es un piloto de operador único y no modifica las demos públicas ni el Worker.
 
-## Arranque local
+## Generar la demo pública
+Desde la raíz, ejecuta `node demo/build.mjs /tmp/suite-demo` y luego `python3 -m http.server 8080 --bind 127.0.0.1 --directory /tmp/suite-demo`. Se generan solo el HTML, estilos, lógica del escenario y catálogo; no se copian bases, variables de entorno ni archivos del servidor. GitHub Pages los sirve desde `apps/suite-soporte/` en el repositorio del portfolio.
+
+## Arranque local de las demos originales
 
 Desde la raíz, ejecuta `python3 -m http.server 8080 --bind 127.0.0.1`. Abre `http://localhost:8080/apps/linea-cero/` o `http://localhost:8080/apps/radar-l2/`. Los frontends son estáticos, con fuentes incluidas; no requieren instalar dependencias para navegar. El catálogo local enlaza solo estas dos demos. Abre ambas por la misma pestaña para probar el puente.
 
@@ -27,11 +36,11 @@ En local, la sugerencia de Línea Cero funciona por reglas si el Worker no acept
 
 ## Pruebas
 
-- `node --test worker/worker.test.mjs pilot/gateway.test.mjs` (Node.js 22+).
+- `node --test worker/worker.test.mjs pilot/gateway.test.mjs pro/*.test.mjs` (Node.js 24+).
 - Las pruebas de navegador requieren Python, Playwright y Chromium. Indica el binario con `CHROMIUM_BIN=/ruta/a/chromium`, y ejecuta `python tests/test_audio.py .`, `python tests/test_mobile.py .`, `python tests/test_obsidian.py .` y `python tests/test_radar.py .`.
 - El banco de comparación y sus comandos están en [docs/BANCO-SINTETICO.md](docs/BANCO-SINTETICO.md), con los resultados originales en `tests/resultados.json`. Los tiempos son de automatización, no de técnicos.
 
-## Operación y alcance
+## Operación y alcance de las demos originales
 
 - Línea Cero prepara borradores y exige la aprobación humana. Las notas libres se procesan con reglas en el navegador; nunca se envían a la IA. La IA del Worker selecciona una comprobación de catálogo para uno de tres casos ficticios (`vpn`, `mail`, `printer`).
 - Radar L2 compara dos reglas y registra decisiones localmente; no crea ni notifica incidentes. El puente usa `sessionStorage`, con categorías de catálogo y sin notas de llamada. El escenario de referencia no se altera.
