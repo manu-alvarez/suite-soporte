@@ -11,7 +11,7 @@ Proyecto de portfolio de **Manuel Álvarez** para mostrar un flujo completo de s
 
 **Laboratorio de resolución:** prueba un caso N1 de impresión y uno L2 de VPN. La demo simula diagnóstico, aprobación, cambio y verificación; si fuerzas un fallo, revierte y escala sin cerrar. Su ejecutor solo cambia el caso ficticio en memoria. [Alcance del agente y criterios de integración](docs/AGENTES-RESOLUCION.md).
 
-Los [Línea Cero](https://manuelalvarez.dev/apps/linea-cero/) y [Radar L2](https://manuelalvarez.dev/apps/radar-l2/) originales siguen disponibles. El despliegue integrado vive en el [repositorio del portfolio](https://github.com/manu-alvarez/manu-alvarez.github.io/tree/main/apps/suite-soporte); ni el Worker ni el piloto se exponen desde esa ruta.
+Estudio IA es la entrada principal. Enlaza con las demos completas de [Línea Cero](https://manuelalvarez.dev/apps/linea-cero/) y [Radar L2](https://manuelalvarez.dev/apps/radar-l2/), y ambas enlazan de vuelta. El recorrido integrado funciona sin salir de Estudio IA; los dos módulos completos conservan su propio puente de traspaso entre ellos. El despliegue integrado vive en el [repositorio del portfolio](https://github.com/manu-alvarez/manu-alvarez.github.io/tree/main/apps/suite-soporte); ni el Worker ni el piloto se exponen desde esa ruta.
 
 | Parte | Ubicación | Referencia archivada |
 |---|---|---|
