@@ -50,6 +50,8 @@ test('cerebro Ollama usa esquema y enum, privados fuera, fallo sin nube',async()
   const result=await brain.n1(draft());
   assert.equal(result.source,'ollama');assert.equal(result.reference,'kb:VPN_CODE');
   assert.equal(calls[0].includes('DATO_SINTETICO_PRIVADO'),false);
+  assert.equal(JSON.parse(calls[0]).think,false);
+  assert.throws(()=>makeBrain({model:'qwen:cloud'}),/local no válido/);
   assert.deepEqual(JSON.parse(calls[0]).format.properties.checkId.enum,['VPN_CODE','VPN_SCOPE']);
   const l2=await brain.l2({service:'vpn',stations:2,elapsedMinutes:1});
   assert.equal(l2.source,'rules');assert.equal(l2.checkId,'L2_SCOPE');assert.equal(calls.length,2);

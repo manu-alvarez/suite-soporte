@@ -16,14 +16,14 @@ function requestLocal(payload, timeout) {
   });
 }
 export function makeBrain({model='',timeout=8000,call=requestLocal}={}){
-  if(model&&!/^[a-zA-Z0-9._:/-]{1,100}$/.test(model))throw new Error('Nombre de modelo local no válido.');
+  if(model&&(!/^[a-zA-Z0-9._:/-]{1,100}$/.test(model)||/[:/-]cloud(?:$|[/:.-])/i.test(model)))throw new Error('Nombre de modelo local no válido.');
   let busy=false;
   async function select(agent, facts, codes, fallback){
     const material=(checkId,source)=>({agent,source,checkId,title:playbook[checkId].title,suggestion:playbook[checkId].text,reference:'kb:'+checkId});
     if(!model||busy)return material(fallback,'rules');
     busy=true;
     try{
-      const payload=JSON.stringify({model,stream:false,format:schema(codes),options:{temperature:0,num_predict:160},messages:[
+      const payload=JSON.stringify({model,stream:false,think:false,format:schema(codes),options:{temperature:0,num_predict:160},messages:[
         {role:'system',content:'Selecciona una única comprobación permitida. No puedes ejecutar acciones. Responde solo con el JSON indicado.'},
         {role:'user',content:JSON.stringify({agent,facts,choices:Object.fromEntries(codes.map(k=>[k,playbook[k].title]))})}
       ]});

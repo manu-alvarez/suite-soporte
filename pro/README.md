@@ -16,7 +16,7 @@ Abre http://127.0.0.1:8787 (usa la IP, no localhost). La base SQLite queda, por 
 ```sh
 SUITE_OLLAMA_MODEL='nombre-exacto-del-modelo-local' node pro/server.mjs
 ```
-El adaptador conecta únicamente a 127.0.0.1:11434 y no sigue redirecciones ni usa proxy. El indicador «Ollama configurado» no significa que la inferencia haya respondido: la sugerencia muestra «Ollama» solo si llega salida válida, «Reglas» si no. [Documentación de Ollama](https://docs.ollama.com/capabilities/structured-outputs).
+Para un entorno sin nube, ejecuta el servicio Ollama con `OLLAMA_NO_CLOUD=1` y un modelo descargado en ese equipo. El adaptador rechaza nombres explícitamente cloud y no sustituye la política del servidor Ollama. El adaptador conecta únicamente a 127.0.0.1:11434 y no sigue redirecciones ni usa proxy. El indicador «Ollama configurado» no significa que la inferencia haya respondido: la sugerencia muestra «Ollama» solo si llega salida válida, «Reglas» si no. [Documentación de Ollama](https://docs.ollama.com/capabilities/structured-outputs).
 
 ## Guion reproducible de portfolio
 1. Crea un ticket VPN/Norte/Tiempo de espera, puesto PC-01; consulta N1, revisa y guarda.
@@ -36,3 +36,5 @@ Las pruebas del adaptador simulan una respuesta válida/inválida de Ollama. Ade
 
 
 Para el humo móvil en Chromium, arranca el piloto con una base vacía (por ejemplo `SUITE_DATA_DIR=$(mktemp -d) PORT=18787 node pro/server.mjs`) y ejecuta `python3 pro/browser-smoke.py` con Playwright/Chromium instalados. `CHROMIUM_BIN` permite usar un navegador alternativo; `SUITE_URL` permite usar otro puerto. La prueba crea dos tickets ficticios y confirma un patrón: no apuntarla a una base de trabajo real.
+
+Verificación del modelo: en el Mac de prueba, Ollama 0.40.23 y `qwen3.5:2b` devolvieron códigos válidos para Línea Cero (`VPN_CODE`) y Radar (`L2_SCOPE`) con datos ficticios. El primer intento con razonamiento activado devolvió contenido vacío; se desactiva en el adaptador para esta selección acotada. Los tiempos observados en dos peticiones fueron 0,73 y 2,08 s, no un benchmark.
