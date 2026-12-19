@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Suite de Soporte · Estudio IA</title><link rel="stylesheet" href="/studio.css"><script defer src="/studio.js"></script>
+<title>Suite de Soporte · Estudio IA</title><script type="module" src="/studio-lab.mjs"></script><link rel="stylesheet" href="/studio.css"><script defer src="/studio.js"></script>
 <body><a class="skip" href="#main">Saltar al contenido</a><header><a class="brand" href="/">◆ Suite de Soporte</a><span id="mode" class="pill">Comprobando motor…</span></header>
 <main id="main"><section class="hero"><p class="kicker">MESA DE OPERACIONES / PILOTO LOCAL</p><h1>De la primera llamada<br>a la decisión de soporte.</h1><p>Línea Cero prepara. Radar L2 correlaciona. Tú decides.</p></section>
 <nav aria-label="Módulos"><a href="#linea">01 · Línea Cero</a><a href="#radar">02 · Radar L2</a><a href="#kb">03 · Procedimientos</a></nav>
@@ -25,6 +25,12 @@
 <section class="panel" id="radar"><p class="kicker">NIVEL 02</p><h2>Radar L2</h2><p>Patrones en los últimos 15 minutos: mismo servicio, sede y síntoma; al menos dos puestos distintos.</p><button id="refresh" class="alt">Actualizar Radar y cola</button><div id="radar-list"></div><h3>Decisiones registradas</h3><div id="decisions"></div></section>
 </div>
 <section class="panel" id="queue"><p class="kicker">PERSISTENCIA LOCAL</p><h2>Cola de tickets <span class="pill" id="count"></span></h2><div id="tickets"></div></section>
+<section class="panel" id="lab"><p class="kicker">LABORATORIO · SOLO CASOS FICTICIOS</p><h2>Resolver con el cerebro de soporte</h2>
+<p id="lab-providers">Consultando los proveedores del laboratorio…</p>
+<p>El modelo elige un plan, tú autorizas y el simulador verifica. No se envían notas ni tickets reales.</p>
+<div class="fields"><label>Escenario <select id="lab-case"><option value="vpn">Radar L2 · VPN</option><option value="print">Línea Cero N1 · Impresión</option></select></label>
+<label class="review"><input type="checkbox" id="lab-fail">Simular verificación fallida</label></div>
+<p role="status" id="lab-status" tabindex="-1"></p><ol id="lab-events"></ol><div class="actions" id="lab-actions"></div></section>
 <section class="panel" id="kb"><p class="kicker">FUENTES DEL COPILOTO</p><h2>Procedimientos</h2><p>Busca por síntoma, palabra o código. La consulta se resuelve en este equipo.</p>
 <form id="search-kb"><label>Término o código <input type="search" name="q" maxlength="120" placeholder="Ej. sincronización, 809"></label><label>Servicio del procedimiento <select name="service"><option value="">Todos</option><option value="vpn">VPN</option><option value="mail">Correo</option><option value="print">Impresión</option><option value="l2">Radar L2</option></select></label><div class="actions"><button type="submit">Buscar procedimientos</button><button type="reset" class="alt">Ver todos</button></div></form><p id="kb-status" aria-live="polite"></p><div id="knowledge"></div></section>
 </main><footer>Piloto de operador único · Sin envíos automáticos ni nube</footer>

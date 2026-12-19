@@ -7,7 +7,7 @@ Proyecto de portfolio de **Manuel Álvarez** para mostrar un flujo completo de s
 | Versión | Qué puedes hacer | Motor y datos |
 |---|---|---|
 | **Demo pública** | Aprobar tickets, confirmar o descartar agrupaciones y buscar 14 procedimientos con fuente. | Regla de correlación compartida con el piloto. Sin IA en directo, credenciales ni backend. Los cambios se pierden al recargar o cerrar. |
-| **Estudio IA local** | Crear y seguir tickets con historial y consultar los copilotos N1/L2. | Node.js 24+, SQLite con FTS5, Ollama local opcional y reglas de reserva. No es un servicio multiusuario ni público. |
+| **Estudio IA local** | Crear y seguir tickets con historial y consultar los copilotos N1/L2. | Node.js 24+, SQLite con FTS5, cerebro en nube para el laboratorio ficticio, con reglas de reserva. No es un servicio multiusuario ni público. |
 
 **Laboratorio de resolución:** prueba un caso N1 de impresión y uno L2 de VPN. La demo simula diagnóstico, aprobación, cambio y verificación; si fuerzas un fallo, revierte y escala sin cerrar. Su ejecutor solo cambia el caso ficticio en memoria. [Alcance del agente y criterios de integración](docs/AGENTES-RESOLUCION.md).
 
@@ -25,7 +25,7 @@ Estudio IA es la entrada principal. Enlaza con las demos completas de [Línea Ce
 
 ## Estudio IA · piloto local
 
-El [Estudio IA](pro/README.md) añade una cola SQLite persistente, un Radar compartido y dos copilotos con Ollama local opcional. Arranca con Node.js 24+ desde la raíz: `node pro/server.mjs` y visita `http://127.0.0.1:8787`. Es un piloto de operador único y no modifica las demos públicas ni el Worker.
+El [Estudio IA](pro/README.md) añade una cola SQLite persistente, un Radar compartido y dos copilotos de catálogo y un laboratorio con proveedores en nube opcionales. Arranca con Node.js 24+ desde la raíz: `node pro/server.mjs` y visita `http://127.0.0.1:8787`. Es un piloto de operador único y no modifica las demos públicas ni el Worker.
 
 ## Generar la demo pública
 Desde la raíz, ejecuta `node demo/build.mjs /tmp/suite-demo` y luego `python3 -m http.server 8080 --bind 127.0.0.1 --directory /tmp/suite-demo`. Se generan solo el HTML, estilos, lógica del escenario y catálogo; no se copian bases, variables de entorno ni archivos del servidor. GitHub Pages los sirve desde `apps/suite-soporte/` en el repositorio del portfolio.
