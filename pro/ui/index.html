@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Suite de Soporte · Estudio IA</title><link rel="stylesheet" href="/studio.css"><script defer src="/studio.js"></script>
+<body><a class="skip" href="#main">Saltar al contenido</a><header><a class="brand" href="/">◆ Suite de Soporte</a><span id="mode" class="pill">Comprobando motor…</span></header>
+<main id="main"><section class="hero"><p class="kicker">MESA DE OPERACIONES / PILOTO LOCAL</p><h1>De la primera llamada<br>a la decisión de soporte.</h1><p>Línea Cero prepara. Radar L2 correlaciona. Tú decides.</p></section>
+<nav aria-label="Módulos"><a href="#linea">01 · Línea Cero</a><a href="#radar">02 · Radar L2</a><a href="#kb">03 · Procedimientos</a></nav>
+<p id="status" role="status" aria-live="polite"></p>
+<div class="grid">
+<section class="panel" id="linea"><p class="kicker">NIVEL 01</p><h2>Línea Cero</h2><p>Crea un ticket y apruébalo antes de pasarlo a la cola.</p>
+<form id="ticket">
+<label>Título <input name="title" maxlength="120" required></label>
+<label>Notas <textarea name="notes" rows="4" maxlength="5000" required placeholder="Qué ocurre, desde cuándo y qué se ha comprobado"></textarea></label>
+<div class="fields">
+<label>Servicio <select name="service"><option value="vpn">VPN</option><option value="mail">Correo</option><option value="print">Impresión</option></select></label>
+<label>Sede <select name="site"><option value="">Por confirmar</option><option value="north">Norte</option><option value="center">Centro</option><option value="south">Sur</option></select></label>
+<label>Síntoma <select name="symptom"></select></label>
+<label>Puesto (alias) <input name="workstation" maxlength="40" placeholder="PC-01"></label>
+</div>
+<button type="button" class="alt" id="assist-n1">Consultar copiloto N1</button><div id="n1-advice" aria-live="polite"></div>
+<label class="review"><input type="checkbox" name="approved"> He revisado el ticket y autorizo guardarlo.</label>
+<button id="save" type="submit" disabled>Aprobar y guardar</button>
+</form>
+</section>
+<section class="panel" id="radar"><p class="kicker">NIVEL 02</p><h2>Radar L2</h2><p>Patrones en los últimos 15 minutos: mismo servicio, sede y síntoma; al menos dos puestos distintos.</p><button id="refresh" class="alt">Actualizar Radar y cola</button><div id="radar-list"></div><h3>Decisiones registradas</h3><div id="decisions"></div></section>
+</div>
+<section class="panel" id="queue"><p class="kicker">PERSISTENCIA LOCAL</p><h2>Cola de tickets <span class="pill" id="count"></span></h2><div id="tickets"></div></section>
+<section class="panel" id="kb"><p class="kicker">FUENTES DEL COPILOTO</p><h2>Procedimientos</h2><div id="knowledge"></div></section>
+</main><footer>Piloto de operador único · Sin envíos automáticos ni nube</footer>
+</body></html>

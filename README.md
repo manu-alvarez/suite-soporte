@@ -15,6 +15,10 @@ Este repositorio es una copia de trabajo y recuperación; no despliega ni modifi
 | Servidor experimental para Ollama | `pilot/` | Prototipo local; **no desplegado** |
 | Pruebas y documentación | `tests/`, `docs/` | Banco sintético, móvil, audio y protocolo de piloto |
 
+## Estudio IA · piloto local
+
+El [Estudio IA](pro/README.md) añade una cola SQLite persistente, un Radar compartido y dos copilotos con Ollama local opcional. Arranca con Node.js 24+ desde la raíz: `node pro/server.mjs` y visita `http://127.0.0.1:8787`. Es un piloto de operador único y no modifica las demos públicas ni el Worker.
+
 ## Arranque local
 
 Desde la raíz, ejecuta `python3 -m http.server 8080 --bind 127.0.0.1`. Abre `http://localhost:8080/apps/linea-cero/` o `http://localhost:8080/apps/radar-l2/`. Los frontends son estáticos, con fuentes incluidas; no requieren instalar dependencias para navegar. El catálogo local enlaza solo estas dos demos. Abre ambas por la misma pestaña para probar el puente.
