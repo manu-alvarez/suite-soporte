@@ -9,6 +9,8 @@ Proyecto de portfolio de **Manuel Álvarez** para mostrar un flujo completo de s
 | **Demo pública** | Aprobar tickets, confirmar o descartar agrupaciones y buscar 14 procedimientos con fuente. | Regla de correlación compartida con el piloto. Sin IA en directo, credenciales ni backend. Los cambios se pierden al recargar o cerrar. |
 | **Estudio IA local** | Crear y seguir tickets con historial y consultar los copilotos N1/L2. | Node.js 24+, SQLite con FTS5, Ollama local opcional y reglas de reserva. No es un servicio multiusuario ni público. |
 
+**Laboratorio de resolución:** prueba un caso N1 de impresión y uno L2 de VPN. La demo simula diagnóstico, aprobación, cambio y verificación; si fuerzas un fallo, revierte y escala sin cerrar. Su ejecutor solo cambia el caso ficticio en memoria. [Alcance del agente y criterios de integración](docs/AGENTES-RESOLUCION.md).
+
 Los [Línea Cero](https://manuelalvarez.dev/apps/linea-cero/) y [Radar L2](https://manuelalvarez.dev/apps/radar-l2/) originales siguen disponibles. El despliegue integrado vive en el [repositorio del portfolio](https://github.com/manu-alvarez/manu-alvarez.github.io/tree/main/apps/suite-soporte); ni el Worker ni el piloto se exponen desde esa ruta.
 
 | Parte | Ubicación | Referencia archivada |

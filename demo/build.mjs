@@ -5,7 +5,7 @@ if(!process.argv[2])throw new Error('Uso: node demo/build.mjs <directorio-de-sal
 const base=resolve(dirname(fileURLToPath(import.meta.url)),'..'), out=resolve(process.argv[2]);
 await mkdir(out,{recursive:true});
 for(const [src,dest] of Object.entries({
-  'demo/index.html':'index.html','demo/demo.mjs':'demo.mjs','pro/ui/studio.css':'studio.css',
+  'demo/index.html':'index.html','demo/resolution.mjs':'resolution.mjs','demo/demo.mjs':'demo.mjs','pro/ui/studio.css':'studio.css',
   'pro/correlate.mjs':'correlate.mjs','pro/knowledge/catalog.mjs':'catalog.mjs',
   'pro/knowledge/procedimientos.txt':'procedimientos.txt'
 }))await cp(join(base,src),join(out,dest));
