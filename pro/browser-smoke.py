@@ -35,7 +35,7 @@ with sync_playwright() as p:
             expect(kb.locator('#VPN_809')).to_be_visible()
         form.get_by_label('He revisado').check()
         form.get_by_role('button',name='Aprobar y guardar').click()
-        expect(page.get_by_role('status')).to_contain_text('Ticket guardado')
+        expect(page.locator('#status')).to_contain_text('Ticket guardado')
         expect(page.locator('#tickets')).to_contain_text('VPN no conecta '+alias)
     page.reload()
     expect(page.locator('#radar-list')).to_contain_text('2 puestos')

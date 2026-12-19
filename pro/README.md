@@ -11,12 +11,8 @@ Abre http://127.0.0.1:8787 (usa la IP, no localhost). La base SQLite queda, por 
 ### Dos copilotos, un cerebro
 - **Línea Cero (N1):** recupera procedimientos por servicio, síntoma o código conocido. Con un código exacto da prioridad a esa ficha sin consultar al modelo; si falta la sede pide confirmarla salvo que exista un código conocido.
 - **Radar L2:** agrupa por reglas reproducibles usando sede, servicio, síntoma e intervalo de 15 minutos. Exige dos alias de puesto distintos. El copiloto sugiere una comprobación para ese patrón. Tú confirmas o descartas con un motivo.
-- Ambos usan el mismo adaptador Ollama, con selección de catálogo validada por el servidor, una inferencia a la vez y fallback a reglas. No se envían notas, alias, títulos o secretos al modelo. Solo recibe hechos estructurados y las fichas recuperadas. Devuelve un identificador de ficha permitido; el servidor añade la referencia versionada. Cada recomendación enlaza con la ficha, que enlaza a documentación oficial o al protocolo propio. El modelo no genera diagnósticos libres ni ejecuta acciones.
-- Arranca solo con reglas. Para activar Ollama, ejecuta previamente tu Ollama local y elige un modelo ya descargado, compatible con salidas estructuradas:
-```sh
-SUITE_OLLAMA_MODEL='nombre-exacto-del-modelo-local' node pro/server.mjs
-```
-Para un entorno sin nube, ejecuta el servicio Ollama con `OLLAMA_NO_CLOUD=1` y un modelo descargado en ese equipo. El adaptador rechaza nombres explícitamente cloud y no sustituye la política del servidor Ollama. El adaptador conecta únicamente a 127.0.0.1:11434 y no sigue redirecciones ni usa proxy. El indicador «Ollama configurado» no significa que la inferencia haya respondido: la sugerencia muestra «Ollama» solo si llega salida válida, «Reglas» si no. [Documentación de Ollama](https://docs.ollama.com/capabilities/structured-outputs).
+- Las recomendaciones sobre tickets conservan el catálogo y las reglas locales. Solo el laboratorio de casos ficticios consulta los proveedores de nube. Ningún modelo recibe notas, alias, títulos o secretos del usuario.
+- La ruta de laboratorio es Gemini → Groq → OpenRouter Free → reglas, con activación explícita de cada proveedor. El servidor no usa Ollama en esta versión. Consulta [las variables, límites y requisitos](../docs/AGENTES-RESOLUCION.md#piloto-con-cerebro-en-nube).
 
 ### Base de procedimientos local
 - 14 fichas iniciales para VPN Windows, Outlook, impresoras Windows y triaje L2. El catálogo vive en `knowledge/catalog.mjs`: versiona la ficha y registra la fecha de consulta de la referencia oficial, no una versión de la web de Microsoft. Las fichas son orientaciones en español, no copias de esas páginas ni diagnósticos confirmados.
