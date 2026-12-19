@@ -18,7 +18,7 @@ Casos de aceptación: N1 resuelve lo que cabe en su alcance y escala lo demás; 
 
 ## Piloto con cerebro en nube
 
-En el piloto local, el laboratorio de resolución consulta Gemini → Groq (GPT-OSS 20B) → OpenRouter Free → reglas. No llama a Ollama en esta ruta. El modelo solo recibe un caso de catálogo ficticio, sin texto ni datos aportados por un visitante. Selecciona entre proponer un cambio reversible o pedir más evidencia; no controla el ejecutor. El servidor escucha en loopback y las claves se suministran por variables de entorno, nunca en el navegador:
+En el piloto local, el laboratorio de resolución consulta Gemini → Groq (GPT-OSS 20B) → OpenRouter Free (NVIDIA Nemotron 3.5 Super VL) → reglas. El modelo gratuito queda fijado para evitar que el selector dinámico derive a un modelo que agote la salida en razonamiento. No llama a Ollama en esta ruta. El modelo solo recibe un caso de catálogo ficticio, sin texto ni datos aportados por un visitante. Selecciona entre proponer un cambio reversible o pedir más evidencia; no controla el ejecutor. El servidor escucha en loopback y las claves se suministran por variables de entorno, nunca en el navegador:
 
 | Variable | Se necesita |
 |---|---|

@@ -26,7 +26,7 @@ test('quota and invalid output fall through to OpenRouter free, no arbitrary mod
     const hostname=new URL(url).hostname;seen.push(hostname);
     if(hostname.startsWith('generative'))return new Response(null,{status:429});
     if(hostname==='api.groq.com')return chat('{"planId":"apply","extra":"untrusted"}');
-    const b=JSON.parse(req.body);assert.equal(b.model,'openrouter/free');assert.deepEqual(b.provider.max_price,{prompt:0,completion:0});
+    const b=JSON.parse(req.body);assert.equal(b.model,'nvidia/nemotron-3.5-super-vl:free');assert.deepEqual(b.reasoning,{effort:'none',exclude:true});assert.equal(b.max_completion_tokens,1024);assert.deepEqual(b.provider.max_price,{prompt:0,completion:0});
     return chat('{"planId":"observe"}');
   }});
   assert.equal((await planner.plan('print')).source,'openrouter');

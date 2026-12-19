@@ -22,7 +22,7 @@ export function configuration(env=process.env){
   if(env.SUITE_GROQ_FREE_VERIFIED==='1'&&validKey(env.SUITE_GROQ_KEY))
     cfg.push({id:'groq',model:'openai/gpt-oss-20b',key:env.SUITE_GROQ_KEY});
   if(env.SUITE_OPENROUTER_FREE_VERIFIED==='1'&&validKey(env.SUITE_OPENROUTER_KEY))
-    cfg.push({id:'openrouter',model:'openrouter/free',key:env.SUITE_OPENROUTER_KEY});
+    cfg.push({id:'openrouter',model:'nvidia/nemotron-3.5-super-vl:free',key:env.SUITE_OPENROUTER_KEY});
   return cfg;
 }
 export function makeCloudPlanner({env,quota,fetcher=fetch,now=Date.now}={}){
@@ -42,7 +42,11 @@ export function makeCloudPlanner({env,quota,fetcher=fetch,now=Date.now}={}){
       body={model:p.model,messages:[{role:'system',content:role},{role:'user',content:data}],
         max_completion_tokens:256,response_format:{type:'json_schema',json_schema:{name:'resolution_plan',strict:true,schema}}};
       if(p.id==='groq')body.reasoning_effort='low';
-      else body.provider={require_parameters:true,max_price:{prompt:0,completion:0}};
+      else {
+        body.provider={require_parameters:true,max_price:{prompt:0,completion:0}};
+        body.reasoning={effort:'none',exclude:true};
+        body.max_completion_tokens=1024;
+      }
     }
     const res=await fetcher(url,{method:'POST',headers,body:JSON.stringify(body),redirect:'error',signal:AbortSignal.timeout(3000)});
     if(!res.ok){
