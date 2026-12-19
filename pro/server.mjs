@@ -7,6 +7,7 @@ import { DomainError, openStore, symptoms } from './store.mjs';
 import { lookup, playbook } from './knowledge.mjs';
 import { makeBrain } from './brain.mjs';
 import { makeCloudPlanner } from './cloud-planner.mjs';
+import { openCloudQuota } from './cloud-quota.mjs';
 
 const ui=new URL('./ui/',import.meta.url);
 const assets={
@@ -100,8 +101,11 @@ if(process.argv[1]&&fileURLToPath(import.meta.url)===process.argv[1]){
   const dir=process.env.SUITE_DATA_DIR||join(homedir(),'.local','share','suite-soporte');
   await fs.mkdir(dir,{recursive:true,mode:0o700});
   const store=openStore(join(dir,'studio.sqlite'));
-  const server=makeServer({store,brain:makeBrain(),planner:makeCloudPlanner()});
+  let quota;
+  try{quota=openCloudQuota(join(dir,'cloud-quota.sqlite'));}
+  catch{console.warn('Cuota en nube no disponible; laboratorio en modo reglas.');}
+  const server=makeServer({store,brain:makeBrain(),planner:makeCloudPlanner({quota})});
   server.listen(Number(process.env.PORT||8787),'127.0.0.1',()=>console.log('Suite Soporte · http://127.0.0.1:'+server.address().port));
-  for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>server.close(()=>{store.close();process.exit(0);}));
+  for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>server.close(()=>{store.close();quota?.close();process.exit(0);}));
 }
 

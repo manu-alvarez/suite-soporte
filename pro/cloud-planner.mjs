@@ -25,9 +25,9 @@ export function configuration(env=process.env){
     cfg.push({id:'openrouter',model:'openrouter/free',key:env.SUITE_OPENROUTER_KEY});
   return cfg;
 }
-export function makeCloudPlanner({env,fetcher=fetch,now=Date.now}={}){
-  const providers=configuration(env), cooling=new Map();
-  let budgetDay='',count=0,busy=false;
+export function makeCloudPlanner({env,quota,fetcher=fetch,now=Date.now}={}){
+  const providers=typeof quota?.claim==='function'?configuration(env):[], cooling=new Map();
+  let busy=false;
   async function attempt(p,data){
     const headers={'Content-Type':'application/json'};
     let url,body;
@@ -46,7 +46,8 @@ export function makeCloudPlanner({env,fetcher=fetch,now=Date.now}={}){
     }
     const res=await fetcher(url,{method:'POST',headers,body:JSON.stringify(body),redirect:'error',signal:AbortSignal.timeout(3000)});
     if(!res.ok){
-      if(res.status===429||res.status===402)cooling.set(p.id,now()+60000);
+      if([401,403].includes(res.status))cooling.set(p.id,now()+300000);
+      else if([429,402].includes(res.status))cooling.set(p.id,now()+60000);
       if(res.body)await res.body.cancel();return null;
     }
     const modelOut=await limitedJson(res);
@@ -60,15 +61,14 @@ export function makeCloudPlanner({env,fetcher=fetch,now=Date.now}={}){
     enabled:providers.map(p=>p.id),
     async plan(caseId){
       if(!Object.hasOwn(examples,caseId))throw Error('Caso sintético no admitido.');
-      const currentDay=new Date(now()).toISOString().slice(0,10);
-      if(currentDay!==budgetDay){budgetDay=currentDay;count=0;}
-      if(busy||count>=25)return {...fallback};
+      if(busy)return {...fallback};
       busy=true;
       try{
         const data=JSON.stringify(examples[caseId]);
         for(const p of providers){
-          if(count>=25||now()<(cooling.get(p.id)??0))continue;
-          count++;
+          if(now()<(cooling.get(p.id)??0))continue;
+          // Count an attempt before dispatch, including timeouts and abandoned requests.
+          try{if(!quota.claim(p.id))continue;}catch{return {...fallback};}
           try{const plan=await attempt(p,data);if(plan)return plan;}catch{/* Decline invalid or unavailable providers. */}
         }
         return {...fallback};
