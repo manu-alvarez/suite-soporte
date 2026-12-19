@@ -6,11 +6,15 @@ import { fileURLToPath } from 'node:url';
 import { DomainError, openStore, symptoms } from './store.mjs';
 import { lookup, playbook } from './knowledge.mjs';
 import { makeBrain } from './brain.mjs';
+import { makeCloudPlanner } from './cloud-planner.mjs';
+import { openCloudQuota } from './cloud-quota.mjs';
 
 const ui=new URL('./ui/',import.meta.url);
 const assets={
   '/':['index.html','text/html'],
   '/studio.js':['studio.js','text/javascript'],
+  '/studio-lab.mjs':['studio-lab.mjs','text/javascript'],
+  '/resolution.mjs':['../../demo/resolution.mjs','text/javascript'],
   '/studio.css':['studio.css','text/css'],
   '/procedimientos.txt':['../knowledge/procedimientos.txt','text/plain'],
 };
@@ -31,7 +35,7 @@ async function body(req){
     return value;
   }catch{throw new DomainError(400,'JSON no válido.');}
 }
-export function makeServer({store,brain}){
+export function makeServer({store,brain,planner=makeCloudPlanner({env:{}})}){
   const server=http.createServer(async(req,res)=>{
     try{
       const host='127.0.0.1:'+server.address().port, origin='http://'+host;
@@ -47,6 +51,7 @@ export function makeServer({store,brain}){
           res.writeHead(200,{...headers,'Content-Type':type+'; charset=utf-8'});return res.end(data);
         }
         if(path==='/api/status')return json(res,200,{mode:brain.mode});
+        if(path==='/api/lab/status')return json(res,200,{providers:planner.enabled});
         if(path==='/api/tickets')return json(res,200,store.list());
         if(path==='/api/radar')return json(res,200,{candidates:store.candidates(),decisions:store.decisions()});
         if(path==='/api/knowledge'){
@@ -61,6 +66,11 @@ export function makeServer({store,brain}){
       }
       if(req.method==='POST'){
         const data=await body(req);
+        if(path==='/api/lab/plan'){
+          if(Object.keys(data).length!==1||!['vpn','print'].includes(data.caseId))
+            throw new DomainError(422,'Solo se admite el identificador de un escenario ficticio.');
+          return json(res,200,await planner.plan(data.caseId));
+        }
         if(path==='/api/tickets'){
           const {ticket,created}=store.create(data);
           return json(res,created?201:200,ticket);
@@ -91,8 +101,11 @@ if(process.argv[1]&&fileURLToPath(import.meta.url)===process.argv[1]){
   const dir=process.env.SUITE_DATA_DIR||join(homedir(),'.local','share','suite-soporte');
   await fs.mkdir(dir,{recursive:true,mode:0o700});
   const store=openStore(join(dir,'studio.sqlite'));
-  const server=makeServer({store,brain:makeBrain({model:process.env.SUITE_OLLAMA_MODEL||''})});
+  let quota;
+  try{quota=openCloudQuota(join(dir,'cloud-quota.sqlite'));}
+  catch{console.warn('Cuota en nube no disponible; laboratorio en modo reglas.');}
+  const server=makeServer({store,brain:makeBrain(),planner:makeCloudPlanner({quota})});
   server.listen(Number(process.env.PORT||8787),'127.0.0.1',()=>console.log('Suite Soporte · http://127.0.0.1:'+server.address().port));
-  for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>server.close(()=>{store.close();process.exit(0);}));
+  for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>server.close(()=>{store.close();quota?.close();process.exit(0);}));
 }
 
