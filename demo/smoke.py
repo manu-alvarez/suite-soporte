@@ -12,13 +12,12 @@ with sync_playwright() as p:
         page.on("request", lambda req: requests.append(req.url))
         assert page.goto(url, wait_until="networkidle").ok
         expect(page.get_by_role("heading", name="Suite de Soporte", exact=True)).to_be_visible()
-        expect(page.get_by_role("link", name="Probar el laboratorio")).to_have_attribute("href", "#resolver")
-        expect(page.get_by_role("link", name="Abrir Línea Cero")).to_have_attribute("href", "/apps/linea-cero/")
-        expect(page.get_by_role("link", name="Abrir Radar L2")).to_have_attribute("href", "/apps/radar-l2/")
-        assert page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--electric').trim()") == "#478dff"
+        expect(page.locator(".module-menu a")).to_have_count(3)
+        expect(page.locator("#resolver")).to_have_count(0)
+        expect(page.locator(".module-menu a").nth(2)).to_have_attribute("href", "./resolucion/")
+        page.get_by_role("link", name="Recorrido guiado", exact=True).click()
         page.get_by_role("button", name="Consultar N1").first.click()
-        page.get_by_role("link", name="Ver ficha y fuente · VPN_809").click()
-        expect(page.locator("#VPN_809")).to_be_focused()
+        expect(page.get_by_role("link", name="Ver ficha y fuente · VPN_809")).to_have_attribute("href", "../procedimientos/#VPN_809")
         for i in range(1,5):
             page.get_by_role("button", name=f"Aprobar N1-0{i}").click()
         assert page.locator("#patterns article").count() == 2
@@ -34,9 +33,15 @@ with sync_playwright() as p:
         expect(page.locator("#decisions")).to_contain_text("Impresión · Descartado")
         page.locator("#tickets summary").first.click()
         expect(page.locator("#tickets details").first).to_contain_text("Radar · confirmado")
+        page.get_by_role("button", name="Reiniciar simulación").click()
+        expect(page.locator("#count")).to_have_text("0")
+        page.get_by_role("link", name="Procedimientos", exact=True).click()
+        expect(page.locator("#kb-status")).to_have_text("14 procedimientos")
         page.get_by_role("searchbox").fill("0x800CCC0F")
         expect(page.locator("#kb-status")).to_have_text("1 procedimiento")
         expect(page.locator("#MAIL_NETWORK")).to_be_visible()
+        assert page.goto(url + "#resolver").ok
+        page.wait_for_url("**/resolucion/")
         resolver = page.locator("#resolver")
         resolver.get_by_role("button", name="Diagnosticar caso").click()
         expect(resolver.get_by_text("Pendiente de aprobación", exact=True)).to_be_visible()
@@ -52,9 +57,6 @@ with sync_playwright() as p:
         resolver.get_by_role("button", name="Verificar servicio").click()
         expect(resolver.get_by_text("Escalado · cambio revertido", exact=True)).to_be_visible()
         expect(resolver.get_by_role("button", name="Cerrar caso verificado")).to_have_count(0)
-        page.get_by_role("button", name="Reiniciar simulación").click()
-        expect(page.locator("#count")).to_have_text("0")
-        expect(page.locator("#kb-status")).to_have_text("14 procedimientos")
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         assert all(urlparse(req).netloc==urlparse(url).netloc and '/api/' not in req for req in requests), requests
         assert not errors, errors

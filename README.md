@@ -2,7 +2,7 @@
 
 Proyecto de portfolio de **Manuel Álvarez** para mostrar un flujo completo de soporte IT: de las notas del técnico N1 a la agrupación supervisada de incidencias en L2. Las demos están abiertas y usan datos ficticios.
 
-**[Abrir la Suite de Soporte en el portfolio](https://manuelalvarez.dev/apps/suite-soporte/)** · Demo interactiva con cuatro tickets ficticios. Aprueba dos avisos VPN y dos de impresión en Línea Cero; Radar L2 correlaciona ambos grupos. Usa las evidencias para confirmar la VPN y descartar el falso positivo de impresión. Cada decisión deja rastro en la cola.
+**[Abrir la centralita de la Suite](https://manuelalvarez.dev/apps/suite-soporte/)** · Menú con tres etapas: triaje en Línea Cero, correlación en Radar L2 y [Resolución](https://manuelalvarez.dev/apps/suite-soporte/resolucion/) con casos de VPN e impresión. Los [procedimientos](https://manuelalvarez.dev/apps/suite-soporte/procedimientos/) y el [recorrido guiado N1 → L2](https://manuelalvarez.dev/apps/suite-soporte/recorrido/) tienen sus propias páginas.
 
 | Versión | Qué puedes hacer | Motor y datos |
 |---|---|---|
@@ -11,7 +11,7 @@ Proyecto de portfolio de **Manuel Álvarez** para mostrar un flujo completo de s
 
 **Laboratorio de resolución:** prueba un caso N1 de impresión y uno L2 de VPN. La demo simula diagnóstico, aprobación, cambio y verificación; si fuerzas un fallo, revierte y escala sin cerrar. El botón «Pedir segunda opinión a la IA» consulta un Worker separado que solo acepta esos dos casos. La IA recomienda; no ejecuta. El simulador funciona aunque la IA no esté disponible. [Alcance del agente y criterios de integración](docs/AGENTES-RESOLUCION.md).
 
-Estudio IA es la entrada principal. Enlaza con las demos completas de [Línea Cero](https://manuelalvarez.dev/apps/linea-cero/) y [Radar L2](https://manuelalvarez.dev/apps/radar-l2/), y ambas enlazan de vuelta. El recorrido integrado funciona sin salir de Estudio IA; los dos módulos completos conservan su propio puente de traspaso entre ellos. El despliegue integrado vive en el [repositorio del portfolio](https://github.com/manu-alvarez/manu-alvarez.github.io/tree/main/apps/suite-soporte); el Worker público se limita a recomendar sobre los dos casos de ejemplo y no comparte datos con el piloto privado.
+La centralita enlaza con las demos de [Línea Cero](https://manuelalvarez.dev/apps/linea-cero/), [Radar L2](https://manuelalvarez.dev/apps/radar-l2/) y [Resolución](https://manuelalvarez.dev/apps/suite-soporte/resolucion/). Línea Cero y Radar conservan el puente de traspaso entre módulos. El sitio vive en el [repositorio del portfolio](https://github.com/manu-alvarez/manu-alvarez.github.io/tree/main/apps/suite-soporte); el Worker público solo recomienda sobre dos casos ficticios y no comparte datos con el piloto privado.
 
 | Parte | Ubicación | Referencia archivada |
 |---|---|---|
