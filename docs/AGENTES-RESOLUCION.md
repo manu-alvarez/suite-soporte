@@ -1,8 +1,10 @@
-# Agentes de resolución: alcance y pruebas de admisión
+# Resolución IA: alcance y operación
 
-La aplicación tiene dos copilotos de recomendación (N1 Línea Cero y L2 Radar) en el piloto local. La recomendación devuelve un identificador de una ficha permitida. No llama a herramientas ni ejecuta cambios. La web pública tiene un simulador operativo separado de la segunda opinión en directo: los dos casos ejecutan en memoria una máquina de estados con aprobación, verificación, cierre, reversión simulada y escalado.
+En la demo pública, **Analizar con IA** inicia el trabajo de Resolución. El Worker decide entre dos opciones acotadas: aplicar el plan reversible del caso o pedir más evidencia. El navegador ejecuta únicamente cambios simulados después de la aprobación humana. Si la verificación falla, el simulador revierte y escala; no permite cerrar.
 
-## Siguiente corte: modelo conectado al laboratorio
+Radar L2 transfiere un grupo VPN confirmado y compatible en la misma pestaña. La interfaz indica si incluye un ticket de Línea Cero. Ese contexto local no viaja al proveedor: el Worker solo recibe el identificador de VPN o impresión. Los casos que no tienen un flujo de ejecución en el laboratorio no se derivan como si fueran compatibles.
+
+## Alcance futuro, no activado en la demo pública
 
 1. **Agente N1.** Aclara síntomas, verifica el alcance, recupera fuente y propone una acción de puesto para VPN/correo/impresión o escala. No solicita contraseñas ni códigos MFA.
 2. **Agente L2.** Consume un patrón y sus evidencias estructuradas, separa coincidencia de causa y elige una comprobación. Devuelve un plan acotado y un criterio de verificación.
