@@ -23,3 +23,19 @@ for(const id of cases){
   });
 }
 test('rechaza escenarios desconocidos',()=>assert.throws(()=>createResolution('toString'),/admitido/));
+test('una decisión de IA de observar no permite aplicar cambios ni cerrar',()=>{
+  const r=createResolution('vpn');
+  r.diagnose({plan:'observe',source:'Modelo de prueba'});
+  assert.equal(r.snapshot().state,'needs_evidence');
+  assert.throws(()=>r.execute({approved:true}),/aprobación/);
+  assert.throws(()=>r.close(),/verificación/);
+  r.escalateWithoutChange();
+  assert.equal(r.snapshot().state,'escalated');
+  assert.equal(r.snapshot().repaired,false);
+  assert.equal(r.snapshot().events.some(e=>e.action==='Cambio aplicado'),false);
+});
+test('un plan no admitido no cambia el estado',()=>{
+  const r=createResolution('print');
+  assert.throws(()=>r.diagnose({plan:'anything'}),/Plan no permitido/);
+  assert.equal(r.snapshot().state,'ready');
+});

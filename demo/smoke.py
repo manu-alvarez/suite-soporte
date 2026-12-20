@@ -1,6 +1,7 @@
 """Point SUITE_DEMO_URL at a static demo, never at the private pilot."""
 import os
 from urllib.parse import urlparse
+import re
 from playwright.sync_api import sync_playwright, expect
 url = os.environ.get("SUITE_DEMO_URL", "http://127.0.0.1:18805/apps/suite-soporte/")
 with sync_playwright() as p:
@@ -42,8 +43,11 @@ with sync_playwright() as p:
         expect(page.locator("#MAIL_NETWORK")).to_be_visible()
         assert page.goto(url + "#resolver").ok
         page.wait_for_url("**/resolucion/")
+        assert all(urlparse(req).netloc==urlparse(url).netloc for req in requests), requests
+        page.route("https://suite-soporte-resolucion.manuelalvarezdianez.workers.dev/v1/resolution?*", lambda route: route.abort())
         resolver = page.locator("#resolver")
-        resolver.get_by_role("button", name="Diagnosticar caso").click()
+        resolver.get_by_role("button", name=re.compile("Analizar con IA")).click()
+        expect(resolver.locator("#resolver-cloud-status")).to_contain_text("reglas del laboratorio")
         expect(resolver.get_by_text("Pendiente de aprobación", exact=True)).to_be_visible()
         expect(resolver.get_by_role("button", name="Cerrar caso verificado")).to_have_count(0)
         resolver.get_by_role("button", name="Aprobar cambio simulado").click()
@@ -52,15 +56,15 @@ with sync_playwright() as p:
         expect(resolver.get_by_text("Caso resuelto", exact=True)).to_be_visible()
         resolver.get_by_label("Escenario").select_option("print")
         resolver.get_by_label("Simular verificación fallida").check()
-        resolver.get_by_role("button", name="Diagnosticar caso").click()
+        resolver.get_by_role("button", name=re.compile("Analizar con IA")).click()
+        expect(resolver.locator("#resolver-cloud-status")).to_contain_text("reglas del laboratorio")
         resolver.get_by_role("button", name="Aprobar cambio simulado").click()
         resolver.get_by_role("button", name="Verificar servicio").click()
         expect(resolver.get_by_text("Escalado · cambio revertido", exact=True)).to_be_visible()
         expect(resolver.get_by_role("button", name="Cerrar caso verificado")).to_have_count(0)
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-        assert all(urlparse(req).netloc==urlparse(url).netloc and '/api/' not in req for req in requests), requests
         assert not errors, errors
-        print(f"PASS: {width}px · flujo completo, sin llamadas externas")
+        print(f"PASS: {width}px · flujo completo, IA interrumpida explícitamente en la prueba")
         page.close()
     if home := os.getenv("PORTFOLIO_URL"):
         page = browser.new_page()
