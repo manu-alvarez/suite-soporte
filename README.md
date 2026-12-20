@@ -8,7 +8,7 @@ Proyecto de **Manuel Álvarez**. Una demo pública de soporte IT, sin cuenta y c
 | 02 · Correlación | [Radar L2](https://manuelalvarez.dev/apps/radar-l2/) · magenta | Compara correlación por servicio con contexto explicable y deja constancia de la decisión. |
 | 03 · Resolución | [Resolución IA](https://manuelalvarez.dev/apps/suite-soporte/resolucion/) · ámbar | El agente analiza un caso ficticio de VPN o impresión; propone un cambio reversible o pide más evidencia. Solo se cierra tras aprobar el cambio simulado y comprobar el resultado. |
 
-La centralita azul es solo navegación. El [recorrido guiado](https://manuelalvarez.dev/apps/suite-soporte/recorrido/) y los [procedimientos con sus fuentes](https://manuelalvarez.dev/apps/suite-soporte/procedimientos/) están separados. El sonido es opcional, se comparte entre páginas en la misma pestaña y no se reproduce automáticamente. Los efectos de portada respetan la preferencia del dispositivo de reducir movimiento.
+La centralita azul es solo navegación. El [recorrido guiado](https://manuelalvarez.dev/apps/suite-soporte/recorrido/) y los [procedimientos con sus fuentes](https://manuelalvarez.dev/apps/suite-soporte/procedimientos/) están separados. El sonido es opcional, se comparte entre páginas en la misma pestaña y no se reproduce automáticamente. Los bordes de la portada se iluminan en bucle. La animación se puede pausar y respeta la preferencia del dispositivo de reducir movimiento.
 
 ## Probar el recorrido completo
 
