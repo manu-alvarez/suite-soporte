@@ -12,6 +12,10 @@ with sync_playwright() as p:
         page.on("request", lambda req: requests.append(req.url))
         assert page.goto(url, wait_until="networkidle").ok
         expect(page.get_by_role("heading", name="Suite de Soporte", exact=True)).to_be_visible()
+        expect(page.get_by_role("link", name="Probar el laboratorio")).to_have_attribute("href", "#resolver")
+        expect(page.get_by_role("link", name="Abrir Línea Cero")).to_have_attribute("href", "/apps/linea-cero/")
+        expect(page.get_by_role("link", name="Abrir Radar L2")).to_have_attribute("href", "/apps/radar-l2/")
+        assert page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--electric').trim()") == "#478dff"
         page.get_by_role("button", name="Consultar N1").first.click()
         page.get_by_role("link", name="Ver ficha y fuente · VPN_809").click()
         expect(page.locator("#VPN_809")).to_be_focused()
