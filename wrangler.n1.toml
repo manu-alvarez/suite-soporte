@@ -1,0 +1,22 @@
+# Deployed 24/12/2026; keep existing SQLite migration and verified Free plan.
+name = "suite-soporte-ia"
+main = "worker/worker.mjs"
+compatibility_date = "2026-12-19"
+workers_dev = true
+preview_urls = false
+
+[vars]
+N1_FREE_KEY_VERIFIED = "0"
+# Free plan verified by owner-side dashboard 2026-12-24; recheck before deployment.
+N1_WORKERS_AI_VERIFIED = "1"
+
+[ai]
+binding = "AI"
+
+[[durable_objects.bindings]]
+name = "N1_BUDGET"
+class_name = "N1Budget"
+
+[[migrations]]
+tag = "n1-v2"
+new_sqlite_classes = ["N1Budget"]

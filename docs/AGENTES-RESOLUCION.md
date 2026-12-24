@@ -32,16 +32,6 @@ SQLite reserva de forma atómica un máximo de 25 intentos al día UTC (hasta 5 
 
 ### Publicación del laboratorio (separada del piloto privado)
 
-El Worker `suite-soporte-resolucion` solo acepta dos casos sintéticos.
-Intenta OpenRouter con el modelo `:free` fijado y precios máximos cero,
-y usa Cloudflare Workers AI (Llama 3.3 70B) como alternativa en Workers Free.
-Cada intento de cualquiera de los motores reserva uno de 12 turnos por
-día UTC en la misma SQLite Durable Object. Las recomendaciones válidas
-se reutilizan 15 minutos. Si ambos motores fallan o se agota el cupo,
-el simulador continúa con reglas, sin ejecutar acciones fuera de la demo.
-Nunca acepta texto libre, ni expone secretos, tickets privados ni Ollama.
+El Worker `suite-soporte-resolucion` solo acepta dos casos sintéticos. Desde el 24/12/2026 utiliza exclusivamente Cloudflare Workers AI (Llama 3.3 70B) en el plan gratuito comprobado. No consulta OpenRouter, Gemini ni Groq en el despliegue público. Cada intento reserva uno de 12 turnos por día UTC en SQLite Durable Object. Las recomendaciones válidas se reutilizan 15 minutos. Si falla el proveedor o se agota el cupo, el simulador continúa con reglas, sin ejecutar acciones fuera de la demo. Nunca acepta texto libre, ni expone secretos, tickets privados ni Ollama.
 
-Mantener el plan Workers Free: no activar un plan facturable para esta
-demo. OpenRouter usa una clave dedicada con límite de crédito USD 0.
-El manifiesto es `wrangler.resolution.toml`. Antes de actualizar el
-portfolio, probar `vpn` y `print` y comprobar el origen y el coste.
+La prueba real VPN del 24/12 devolvió `source: cloudflare`, `planId: apply`; el origen incorrecto recibió 403 y parámetros adicionales 400. Mantener el plan Workers Free y los límites; no se garantiza una cuota siempre disponible. El manifiesto de despliegue es `wrangler.resolution.toml`. El piloto privado anterior y su cadena opcional no se exponen al público.

@@ -1,4 +1,4 @@
-import {makeCloudPlanner,examples,role,schema,choices} from '../pro/cloud-planner.mjs';
+import {examples,role,schema,choices} from '../pro/cloud-planner.mjs';
 
 const origin='https://manuelalvarez.dev';
 const cases=new Set(['print','vpn']);
@@ -8,19 +8,19 @@ const response=(body,status=200,cors=false)=>Response.json(body,{status,headers:
 }});
 const rules=()=>({source:'rules',planId:'apply'});
 const cfModel='@cf/meta/llama-3.3-70b-instruct-fp8-fast';
-const validPlan=p=>choices.includes(p?.planId)&&(
-  (p.source==='openrouter'&&p.model==='nvidia/nemotron-3.5-super-vl:free')||
-  (p.source==='cloudflare'&&p.model===cfModel)
-);
+// This public Worker intentionally has no external paid/key-based planner.
+// An OpenRouter route must be separately reviewed and explicitly enabled in a future release.
+const validPlan=p=>choices.includes(p?.planId)&&p.source==='cloudflare'&&p.model===cfModel;
 async function runWorkersAI(ai,id){
   const output=await ai.run(cfModel,{
     messages:[{role:'system',content:role},{role:'user',content:JSON.stringify(examples[id])}],
     max_tokens:96,temperature:0,response_format:{type:'json_schema',json_schema:schema}
   });
-  const result=output?.response;
+  if(!output||output.success===false||output.error||(Array.isArray(output.errors)&&output.errors.length>0))return null;
+  const result=output.response;
   if(typeof result==='string'&&result.length>384)return null;
   const obj=typeof result==='string'?JSON.parse(result):result;
-  return obj&&Object.keys(obj).length===1&&choices.includes(obj.planId)
+  return obj&&typeof obj==='object'&&!Array.isArray(obj)&&Object.hasOwn(obj,'planId')&&Object.keys(obj).length===1&&choices.includes(obj.planId)
     ?{source:'cloudflare',model:cfModel,planId:obj.planId}:null;
 }
 
@@ -32,10 +32,12 @@ export default {
     if(request.headers.get('origin')!==origin)return response({error:'origin'},403);
     const id=url.searchParams.get('case');
     if([...url.searchParams].length!==1||!cases.has(id))return response({error:'known-case-required'},400,true);
-    if((!env.SUITE_OPENROUTER_KEY&&!env.AI)||!env.RESOLUTION_BUDGET)return response(rules(),200,true);
+    if(typeof env.AI?.run!=='function'||!env.RESOLUTION_BUDGET)return response(rules(),200,true);
     try {
       const stub=env.RESOLUTION_BUDGET.get(env.RESOLUTION_BUDGET.idFromName('global-v1'));
-      const plan=await (await stub.fetch('https://internal.invalid/'+id)).json();
+      const upstream=await stub.fetch('https://internal.invalid/'+id);
+      if(!upstream.ok)return response(rules(),200,true);
+      const plan=await upstream.json();
       return response(validPlan(plan)?{source:plan.source,model:plan.model,planId:plan.planId,cached:plan.cached===true}:rules(),200,true);
     } catch { return response(rules(),200,true); }
   }
@@ -48,9 +50,6 @@ export class ResolutionBudget {
     this.busy=false;
     this.storage=state.storage;
     this.sql.exec('CREATE TABLE IF NOT EXISTS budget (id INTEGER PRIMARY KEY CHECK(id=1), day TEXT NOT NULL, used INTEGER NOT NULL)');
-    this.planner=makeCloudPlanner({env:{
-      SUITE_OPENROUTER_FREE_VERIFIED:'1',SUITE_OPENROUTER_KEY:env.SUITE_OPENROUTER_KEY
-    },quota:{claim:()=>this.claim()}});
   }
   claim() {
     const day=new Date().toISOString().slice(0,10);
@@ -60,21 +59,23 @@ export class ResolutionBudget {
       RETURNING used`,day).toArray().length===1;
   }
   async fetch(request) {
-    const id=new URL(request.url).pathname.slice(1);
-    if(!cases.has(id)||request.method!=='GET')return response(rules());
-    const key='plan-v1-'+id;
+    const url=new URL(request.url);
+    const id=url.pathname.slice(1);
+    if(!cases.has(id)||url.search||request.method!=='GET')return response(rules());
+    // Do not reuse results from the previous multi-provider cache. Preserve budget and DO migration.
+    const key='plan-v2-'+id;
     const cached=await this.storage.get(key);
     if(cached?.until>Date.now()&&validPlan(cached.plan))return response({...cached.plan,cached:true});
     if(this.busy)return response(rules());
     this.busy=true;
     try {
-      let plan=await this.planner.plan(id);
-      if(!validPlan(plan)&&this.ai&&this.claim()){
-        try { plan=(await runWorkersAI(this.ai,id))??rules(); }
-        catch { plan=rules(); }
-      }
-      if(validPlan(plan))await this.storage.put(key,{plan,until:Date.now()+900_000});
+      if(typeof this.ai?.run!=='function'||!this.claim())return response(rules());
+      const plan=await runWorkersAI(this.ai,id);
+      if(!validPlan(plan))return response(rules());
+      await this.storage.put(key,{plan,until:Date.now()+900_000});
       return response(plan);
+    } catch {
+      return response(rules());
     } finally { this.busy=false; }
   }
 }

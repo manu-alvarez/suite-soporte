@@ -19,16 +19,33 @@ test('same persisted budget survives new instances and fails closed at 12',()=>{
   assert.equal(new ResolutionBudget({storage},{}).claim(),false);
   db.close();
 });
-test('only allowlisted provider results leave the worker',async()=>{
-  const env={SUITE_OPENROUTER_KEY:'present',RESOLUTION_BUDGET:{
+test('public worker accepts only Cloudflare result metadata; a configured external key cannot enable another provider',async()=>{
+  let responseBody={source:'cloudflare',model:'@cf/meta/llama-3.3-70b-instruct-fp8-fast',planId:'observe',cached:true,extra:'omit'};
+  let responseStatus=200,calls=0;
+  const env={AI:{run:async()=>{throw Error('must not dispatch directly')}},SUITE_OPENROUTER_KEY:'test-placeholder-not-a-credential',SUITE_OPENROUTER_FREE_VERIFIED:'1',RESOLUTION_BUDGET:{
     idFromName:x=>x,get:id=>({fetch:async url=>{
-      assert.equal(id,'global-v1');assert.equal(url,'https://internal.invalid/print');
-      return Response.json({source:'openrouter',model:'nvidia/nemotron-3.5-super-vl:free',planId:'observe',cached:true,secret:'omit'});
+      calls++;assert.equal(id,'global-v1');assert.equal(url,'https://internal.invalid/print');
+      return Response.json(responseBody,{status:responseStatus});
     }})
   }};
   assert.deepEqual(await (await worker.fetch(request('case=print'),env)).json(),{
-    source:'openrouter',model:'nvidia/nemotron-3.5-super-vl:free',planId:'observe',cached:true
+    source:'cloudflare',model:'@cf/meta/llama-3.3-70b-instruct-fp8-fast',planId:'observe',cached:true
   });
+  for(const plan of [
+    {source:'openrouter',model:'nvidia/nemotron-3.5-super-vl:free',planId:'observe',cached:true},
+    {source:'cloudflare',model:'other-paid-model',planId:'observe'},
+    {source:'cloudflare',model:'@cf/meta/llama-3.3-70b-instruct-fp8-fast',planId:'arbitrary'}
+  ]){
+    responseBody=plan;
+    assert.deepEqual(await (await worker.fetch(request('case=print'),env)).json(),{source:'rules',planId:'apply'});
+  }
+  responseStatus=500;
+  responseBody={source:'cloudflare',model:'@cf/meta/llama-3.3-70b-instruct-fp8-fast',planId:'observe'};
+  assert.deepEqual(await (await worker.fetch(request('case=print'),env)).json(),{source:'rules',planId:'apply'});
+  assert.equal(calls,5);
+  const {AI,...keyOnly}=env;
+  assert.deepEqual(await (await worker.fetch(request('case=print'),keyOnly)).json(),{source:'rules',planId:'apply'});
+  assert.equal(calls,5);
 });
 test('Workers AI works without a paid route and caches a valid bounded recommendation', async()=>{
   const db=new DatabaseSync(':memory:'), cache=new Map();
@@ -44,11 +61,71 @@ test('Workers AI works without a paid route and caches a valid bounded recommend
     assert.ok(body.messages[1].content.includes('cola ficticia'));
     return {response:{planId:'observe'}};
   }}});
-  const env={AI:{},RESOLUTION_BUDGET:{idFromName:x=>x,get:()=>({fetch:u=>quota.fetch(new Request(u))})}};
+  const env={AI:{run:()=>{}},RESOLUTION_BUDGET:{idFromName:x=>x,get:()=>({fetch:u=>quota.fetch(new Request(u))})}};
   const first=await (await worker.fetch(request('case=print'),env)).json();
   assert.equal(first.source,'cloudflare');
   assert.equal(first.planId,'observe');
   assert.equal((await (await worker.fetch(request('case=print'),env)).json()).cached,true);
   assert.equal(calls,1);
+  db.close();
+});
+
+function memoryState(){
+  const db=new DatabaseSync(':memory:'),cache=new Map();
+  const storage={sql:{exec:(sql,...args)=>{const rows=db.prepare(sql).all(...args);return {toArray:()=>rows}}},get:async k=>cache.get(k),put:async(k,v)=>cache.set(k,v)};
+  return {db,cache,storage};
+}
+const internal=(id,method='GET')=>new Request('https://internal.invalid/'+id,{method});
+const fallback={source:'rules',planId:'apply'};
+const call=async(budget,id,method)=>(await budget.fetch(internal(id,method))).json();
+
+test('legacy OpenRouter cache is ignored and neither external credentials nor flags activate requests',async()=>{
+  const {db,cache,storage}=memoryState();
+  cache.set('plan-v1-print',{until:Date.now()+900_000,plan:{source:'openrouter',model:'nvidia/nemotron-3.5-super-vl:free',planId:'observe'}});
+  const oldFetch=globalThis.fetch;
+  let external=0,ai=0;
+  globalThis.fetch=async()=>{external++;throw Error('external HTTP disabled in test')};
+  try{
+    const budget=new ResolutionBudget({storage},{SUITE_OPENROUTER_KEY:'test-placeholder-not-a-credential',SUITE_OPENROUTER_FREE_VERIFIED:'1',AI:{run:async()=>{ai++;return {response:{planId:'apply'}}}}});
+    assert.deepEqual(await call(budget,'print'),{source:'cloudflare',model:'@cf/meta/llama-3.3-70b-instruct-fp8-fast',planId:'apply'});
+    assert.equal(ai,1);assert.equal(external,0);
+    assert.ok(cache.has('plan-v2-print'));
+    assert.equal((await call(budget,'print')).cached,true);
+    assert.equal(ai,1);
+    const onlyKey=new ResolutionBudget({storage},{SUITE_OPENROUTER_KEY:'test-placeholder-not-a-credential',SUITE_OPENROUTER_FREE_VERIFIED:'1'});
+    assert.deepEqual(await call(onlyKey,'vpn'),fallback);
+    assert.equal(external,0);
+  }finally{globalThis.fetch=oldFetch;db.close()}
+});
+test('invalid provider response and thrown errors fail to rules and all attempts consume the quota',async()=>{
+  const {db,cache,storage}=memoryState();
+  let result,calls=0;
+  const budget=new ResolutionBudget({storage},{AI:{run:async()=>{calls++;if(result instanceof Error)throw result;return result}}});
+  const invalid=[null,{response:'x'},{response:'{"planId":"apply","unexpected":true}'},{response:'x'.repeat(385)},{response:{planId:'x'}},{response:['apply']},{success:false,response:{planId:'observe'}},{errors:[{message:'test quota'}],response:{planId:'observe'}},new Error('test 429')];
+  for(result of invalid){assert.deepEqual(await call(budget,'vpn'),fallback);}
+  assert.equal(calls,invalid.length);assert.equal(cache.size,0);
+  for(let i=calls;i<12;i++){result=new Error('test free quota denied');assert.deepEqual(await call(budget,'vpn'),fallback)}
+  result={response:{planId:'observe'}};
+  assert.deepEqual(await call(budget,'vpn'),fallback);assert.equal(calls,12);
+  db.close();
+});
+test('invalid direct DO routes consume no model calls; only bounded fixture content reaches Workers AI',async()=>{
+  const {db,storage}=memoryState();let calls=0;
+  const budget=new ResolutionBudget({storage},{AI:{run:async(_model,input)=>{calls++;assert.ok(input.messages[1].content.includes('puesto de control'));assert.equal(input.messages.length,2);assert.equal(input.max_tokens,96);return {response:'{"planId":"observe"}'}}}});
+  for(const [id,method] of [['vpn?prompt=data','GET'],['unknown','GET'],['vpn','POST'],['vpn/evil','GET']])assert.deepEqual(await call(budget,id,method),fallback);
+  assert.equal(calls,0);
+  assert.equal((await call(budget,'vpn')).source,'cloudflare');assert.equal(calls,1);
+  db.close();
+});
+
+test('one in-flight inference avoids a parallel call even on a different case',async()=>{
+  const {db,storage}=memoryState();let calls=0,unblock;
+  const gate=new Promise(resolve=>{unblock=resolve});
+  const budget=new ResolutionBudget({storage},{AI:{run:async()=>{calls++;await gate;return {response:{planId:'observe'}}}}});
+  const first=call(budget,'vpn');
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(calls,1);
+  assert.deepEqual(await call(budget,'print'),fallback);assert.equal(calls,1);
+  unblock();assert.equal((await first).source,'cloudflare');
   db.close();
 });

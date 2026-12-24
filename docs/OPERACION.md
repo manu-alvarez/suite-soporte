@@ -3,8 +3,8 @@
 ## Separación de entornos
 
 - **Producción web:** los frontends se sirven desde el repositorio del portfolio, no desde este repositorio.
-- **Producción IA:** Cloudflare programa el Worker independiente. El endpoint de salud no revela credenciales. La API solo acepta identificadores de tres casos ficticios en el origen aprobado.
-- **Copia versionada:** este repositorio conserva el código, pruebas y documentación. No se conectó a Pages, a Cloudflare ni a Server Dev. No se tocó el servidor recuperado.
+- **Producción IA:** Dos Workers independientes Cloudflare Free. N1 acepta tres casos de catálogo y Resolución dos. La sugerencia/plan procede de una inferencia real solo cuando se informa la fuente Cloudflare; en otro caso, reglas. El origen permitido no es autenticación.
+- **Copia versionada:** este repositorio conserva el código, pruebas y documentación. Pages sirve el frontend desde el portfolio; este repositorio documenta y versiona los Workers desplegados por separado. No se conectó a Server Dev. No se tocó el servidor recuperado.
 - **Piloto Ollama:** experimental. No sustituyó al Worker publicado y no requiere ni expone ningún equipo del usuario en la red.
 
 ## Mantenimiento
