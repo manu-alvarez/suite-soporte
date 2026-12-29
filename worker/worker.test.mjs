@@ -4,6 +4,25 @@ import {DatabaseSync} from 'node:sqlite';
 import worker,{N1Budget,MODELS,CF_MODEL} from './worker.mjs';
 const origin='https://manuelalvarez.dev',key='sk-or-'+('X'.repeat(30)),model=MODELS[0];
 const request=(query,source=origin,method='GET')=>new Request('https://demo.invalid/v1/suggest?'+query,{headers:{origin:source},method});
+test('N1 wrapper permits exactly both public HTTPS origins, with all invalid requests rejected before the budget',async()=>{
+ const accepted=[origin,'https://msbross.me'];
+ for(const source of accepted){
+  const r=await worker.fetch(request('case=vpn',source),{});
+  assert.equal(r.status,200);assert.equal(r.headers.get('access-control-allow-origin'),source);assert.equal(r.headers.get('vary'),'Origin');assert.equal(r.headers.get('cache-control'),'no-store');
+  assert.equal((await r.json()).source,'rules');
+ }
+ let calls=0;
+ const env={AI:{run:()=>{calls++;throw Error('must not dispatch')}},N1_WORKERS_AI_VERIFIED:'1',N1_BUDGET:{idFromName:()=>{calls++;throw Error('must not reach budget')}}};
+ for(const source of ['http://msbross.me','https://www.msbross.me','https://msbross.me.evil.example','https://manuelalvarez.dev.evil.example','https://msbross.me/','https://unrelated.example','null']){
+  const r=await worker.fetch(request('case=vpn',source),env);assert.equal(r.status,403);assert.equal(r.headers.get('access-control-allow-origin'),null);
+ }
+ assert.equal((await worker.fetch(new Request('https://demo.invalid/v1/suggest?case=vpn'),env)).status,403);
+ for(const source of accepted){
+  const r=await worker.fetch(request('case=vpn&prompt=test',source),env);assert.equal(r.status,400);assert.equal(r.headers.get('access-control-allow-origin'),source);assert.equal(r.headers.get('vary'),'Origin');
+  assert.equal((await worker.fetch(request('case=vpn',source,'POST'),env)).status,405);
+ }
+ assert.equal(calls,0);
+});
 const validUsage={cost:0,prompt_tokens:95,completion_tokens:2};
 const good=()=>({model,choices:[{finish_reason:'stop',message:{content:'ALCANCE'}}],usage:validUsage});
 const catalog=(price='0')=>({data:[{id:model,pricing:{prompt:price,completion:'0',request:'0'},architecture:{input_modalities:['text'],output_modalities:['text']}}]});

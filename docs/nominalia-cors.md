@@ -1,0 +1,7 @@
+# CORS de la demo pública en Nominalia
+
+Los Workers existentes de Línea Cero y Resolución permiten exactamente los orígenes HTTPS `https://manuelalvarez.dev` y `https://msbross.me`. Las respuestas de un origen admitido reflejan ese origen y añaden `Vary: Origin`, manteniendo `Cache-Control: no-store`; no se usa un wildcard, no se aceptan variantes WWW/HTTP ni orígenes ausentes. Los GET simples de las demos no necesitan OPTIONS, que continúa devolviendo 405.
+
+El cambio solo modifica la política CORS de los envoltorios públicos y sus pruebas. Los casos sintéticos admitidos, los proveedores Free previamente autorizados, los límites y contabilidad, las cachés, Durable Objects y migraciones, y los controles de abuso permanecen intactos. Se conserva el conector personal opcional, sin trasladar credenciales ni sesiones. Ningún código de IA se ejecuta en las pruebas; los resultados de modelo se simulan con mocks.
+
+Validación reproducible: `node --test worker/worker.test.mjs worker/resolution.test.mjs`. Para una comprobación de producción sin inferencia, enviar una petición GET con un identificador de caso deliberadamente inválido desde cada origen permitido y un tercero. Se espera HTTP 400 + ACAO exacto en los dos primeros, HTTP 403 sin ACAO en el tercero, y HTTP 405 para OPTIONS. No consultar casos válidos como prueba de despliegue. Mantener los secretos y variables existentes al desplegar mediante las configuraciones versionadas.

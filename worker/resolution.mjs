@@ -1,10 +1,10 @@
 import {examples,role,schema,choices} from '../pro/cloud-planner.mjs';
 
-const origin='https://manuelalvarez.dev';
+const allowedOrigins=new Set(['https://manuelalvarez.dev','https://msbross.me']);
 const cases=new Set(['print','vpn']);
-const response=(body,status=200,cors=false)=>Response.json(body,{status,headers:{
+const response=(body,status=200,corsOrigin=null)=>Response.json(body,{status,headers:{
   'cache-control':'no-store','x-content-type-options':'nosniff',
-  ...(cors?{'access-control-allow-origin':origin}:{})
+  ...(corsOrigin?{'access-control-allow-origin':corsOrigin,'vary':'Origin'}:{})
 }});
 const rules=()=>({source:'rules',planId:'apply'});
 const cfModel='@cf/meta/llama-3.3-70b-instruct-fp8-fast';
@@ -29,17 +29,18 @@ export default {
     const url=new URL(request.url);
     if(url.pathname!=='/v1/resolution')return response({error:'not-found'},404);
     if(request.method!=='GET')return response({error:'method'},405);
-    if(request.headers.get('origin')!==origin)return response({error:'origin'},403);
+    const origin=request.headers.get('origin');
+    if(!allowedOrigins.has(origin))return response({error:'origin'},403);
     const id=url.searchParams.get('case');
-    if([...url.searchParams].length!==1||!cases.has(id))return response({error:'known-case-required'},400,true);
-    if(typeof env.AI?.run!=='function'||!env.RESOLUTION_BUDGET)return response(rules(),200,true);
+    if([...url.searchParams].length!==1||!cases.has(id))return response({error:'known-case-required'},400,origin);
+    if(typeof env.AI?.run!=='function'||!env.RESOLUTION_BUDGET)return response(rules(),200,origin);
     try {
       const stub=env.RESOLUTION_BUDGET.get(env.RESOLUTION_BUDGET.idFromName('global-v1'));
       const upstream=await stub.fetch('https://internal.invalid/'+id);
-      if(!upstream.ok)return response(rules(),200,true);
+      if(!upstream.ok)return response(rules(),200,origin);
       const plan=await upstream.json();
-      return response(validPlan(plan)?{source:plan.source,model:plan.model,planId:plan.planId,cached:plan.cached===true}:rules(),200,true);
-    } catch { return response(rules(),200,true); }
+      return response(validPlan(plan)?{source:plan.source,model:plan.model,planId:plan.planId,cached:plan.cached===true}:rules(),200,origin);
+    } catch { return response(rules(),200,origin); }
   }
 };
 

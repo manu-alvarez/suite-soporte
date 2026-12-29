@@ -1,5 +1,5 @@
 /** N1: bounded synthetic recommendation only. No user text or executable operations. */
-const ORIGIN='https://manuelalvarez.dev';
+const ALLOWED_ORIGINS=new Set(['https://manuelalvarez.dev','https://msbross.me']);
 export const MODELS=Object.freeze(['nvidia/nemotron-3.5-super-vl:free','google/gemma-4-31b-it:free']);
 const API='https://openrouter.ai/api/v1';
 export const CF_MODEL='@cf/meta/llama-3.3-70b-instruct-fp8-fast';
@@ -56,7 +56,7 @@ async function runWorkersAI(ai,id){
  return {source:'cloudflare-ai',model:CF_MODEL,suggestion:checks[obj.code],accounting};
 }
 const fallback=(id,reason='rules-only')=>({source:'rules',suggestion:Object.values(cases[id][1])[0],providerStatus:reason});
-const respond=(body,status=200,cors=false)=>Response.json(body,{status,headers:{'cache-control':'no-store','x-content-type-options':'nosniff',...(cors?{'access-control-allow-origin':ORIGIN}: {})}});
+const respond=(body,status=200,corsOrigin=null)=>Response.json(body,{status,headers:{'cache-control':'no-store','x-content-type-options':'nosniff',...(corsOrigin?{'access-control-allow-origin':corsOrigin,'vary':'Origin'}: {})}});
 async function readJson(response,max){
  if(!response.ok||!response.body)throw Error('response-invalid');
  const reader=response.body.getReader(),dec=new TextDecoder();let size=0,text='';
@@ -168,16 +168,17 @@ export default {async fetch(request,env){
  if(request.method!=='GET')return respond({error:'method'},405);
  if(url.pathname==='/health')return respond({status:'ok',configured:enabled(env),mode:enabled(env)?'gated':'rules-only',inferenceVerified:false});
  if(url.pathname!=='/v1/suggest')return respond({error:'not-found'},404);
- if(request.headers.get('origin')!==ORIGIN)return respond({error:'origin'},403);
+ const origin=request.headers.get('origin');
+ if(!ALLOWED_ORIGINS.has(origin))return respond({error:'origin'},403);
  const id=url.searchParams.get('case');
- if([...url.searchParams].length!==1||!validId(id))return respond({error:'known-demo-case-required'},400,true);
- if(!enabled(env))return respond(fallback(id,'not-configured'),200,true);
+ if([...url.searchParams].length!==1||!validId(id))return respond({error:'known-demo-case-required'},400,origin);
+ if(!enabled(env))return respond(fallback(id,'not-configured'),200,origin);
  try{
    const stub=env.N1_BUDGET.get(env.N1_BUDGET.idFromName('global-n1-v2'));
    const r=await stub.fetch('https://internal.invalid/'+id);
    const out=await r.json();
-   if(validResult(id,out,provider(env)))return respond(publicResult(out,out.cached===true),200,true);
+   if(validResult(id,out,provider(env)))return respond(publicResult(out,out.cached===true),200,origin);
    const reason=REASONS.has(out?.providerStatus)?out.providerStatus:'rules-only';
-   return respond(fallback(id,reason),200,true);
- }catch{return respond(fallback(id,'provider-or-storage-unavailable'),200,true)}
+   return respond(fallback(id,reason),200,origin);
+ }catch{return respond(fallback(id,'provider-or-storage-unavailable'),200,origin)}
 }};

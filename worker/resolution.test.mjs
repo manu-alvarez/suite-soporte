@@ -5,11 +5,38 @@ import worker,{ResolutionBudget} from './resolution.mjs';
 
 const origin='https://manuelalvarez.dev';
 const request=(query,source=origin,method='GET')=>new Request('https://worker.example/v1/resolution?'+query,{headers:{origin:source},method});
-test('public worker accepts only fixed fixtures from the portfolio',async()=>{
-  for(const [req,status] of [[request('case=print','https://unrelated.example'),403],[request('case=print&prompt=anything'),400],[request('case=print&case=vpn'),400],[request('case=toString'),400],[request('case=vpn',origin,'POST'),405]])assert.equal((await worker.fetch(req,{})).status,status);
-  const r=await worker.fetch(request('case=print'),{});
-  assert.equal(r.headers.get('access-control-allow-origin'),origin);
-  assert.deepEqual(await r.json(),{source:'rules',planId:'apply'});
+test('public worker allows exactly the two approved HTTPS origins and only fixed fixtures',async()=>{
+  const allowed=[origin,'https://msbross.me'];
+  for(const source of allowed){
+    const r=await worker.fetch(request('case=print',source),{});
+    assert.equal(r.status,200);
+    assert.equal(r.headers.get('access-control-allow-origin'),source);
+    assert.equal(r.headers.get('vary'),'Origin');
+    assert.equal(r.headers.get('cache-control'),'no-store');
+    assert.deepEqual(await r.json(),{source:'rules',planId:'apply'});
+    for(const query of ['case=print&prompt=anything','case=print&case=vpn','case=toString','case=unknown','']){
+      const bad=await worker.fetch(request(query,source),{});
+      assert.equal(bad.status,400);
+      assert.equal(bad.headers.get('access-control-allow-origin'),source);
+      assert.equal(bad.headers.get('vary'),'Origin');
+    }
+  }
+  const denied=['https://unrelated.example','http://msbross.me','https://www.msbross.me','https://msbross.me.evil.example','https://manuelalvarez.dev.evil.example','https://msbross.me/','null'];
+  let calls=0;
+  const env={AI:{run:()=>{calls++;throw Error('must not dispatch')}},RESOLUTION_BUDGET:{idFromName:()=>{calls++;throw Error('must not reach budget')}}};
+  for(const source of denied){
+    const r=await worker.fetch(request('case=print',source),env);
+    assert.equal(r.status,403);
+    assert.equal(r.headers.get('access-control-allow-origin'),null);
+  }
+  const missing=new Request('https://worker.example/v1/resolution?case=print');
+  assert.equal((await worker.fetch(missing,env)).status,403);
+  for(const source of allowed){
+    assert.equal((await worker.fetch(request('case=vpn',source,'POST'),env)).status,405);
+    assert.equal((await worker.fetch(request('case=vpn',source,'OPTIONS'),env)).status,405);
+    assert.equal((await worker.fetch(request('case=print&prompt=data',source),env)).status,400);
+  }
+  assert.equal(calls,0);
 });
 test('same persisted budget survives new instances and fails closed at 12',()=>{
   const db=new DatabaseSync(':memory:');
